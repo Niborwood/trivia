@@ -1,18 +1,28 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useCognito } from "../hooks/useCognito";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 
-export const Route = createFileRoute('/')({
-  component: App,
-})
+export const Route = createFileRoute("/")({
+	component: Index,
+});
 
-function App() {
-  return (
-    <div className="bg-black text-white h-screen w-screen grid place-items-center">
-      <header className="flex flex-col items-center justify-center gap-4">
-        <p className='text-5xl font-bold'>
-          BlackGPT
-        </p>
-        <Link to="/game" className='text-2xl font-bold'>Jouer</Link>
-      </header>
-    </div>
-  )
+function Index() {
+	const { checkForRefreshToken, user } = useCognito();
+
+	useEffect(() => {
+		checkForRefreshToken();
+	}, [checkForRefreshToken]);
+
+	console.log({
+		metas: import.meta.env,
+		user
+	});
+
+	return (
+		<div className="p-2">
+			<h3>Black GPT</h3>
+			<Link to="/game">Game</Link>
+			<Link to="/login">Login</Link>
+		</div>
+	);
 }
