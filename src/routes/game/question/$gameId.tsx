@@ -1,7 +1,7 @@
-import { useTranscriber } from "../hooks/useTranscriber";
+import { useTranscriber } from "../../../hooks/useTranscriber";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/game")({
+export const Route = createFileRoute("/game/question/$gameId")({
 	component: RouteComponent,
 	beforeLoad: async () => {
 		if (!localStorage.getItem("idToken")) {
@@ -11,13 +11,14 @@ export const Route = createFileRoute("/game")({
 });
 
 function RouteComponent() {
-  const { transcript, isDisabled, startTranscribing, stopTranscribing, duration, answer, isTranscribing } = useTranscriber();
+  const { gameId } = Route.useParams();
+  const { transcript, isDisabled, startTranscribing, stopTranscribing, duration, answer, isTranscribing } = useTranscriber({ gameId });
 
 	return (
 		<div className="flex flex-col items-center justify-center gap-4">
 			<div className="flex items-center justify-center gap-2">
 				<button onClick={async () => await startTranscribing()} type="button" className="bg-blue-500 text-white p-2 rounded-md disabled:opacity-50" disabled={isDisabled}>
-					{isTranscribing ? "..." : "Start"}
+					{isTranscribing ? "Recording..." : "Start"}
 				</button>
 				<button onClick={stopTranscribing} type="button" className="bg-red-500 text-white p-2 rounded-md disabled:opacity-50" disabled={isDisabled}>
 					Stop
@@ -32,5 +33,5 @@ function RouteComponent() {
 				<p>{answer}</p>
 			</div>
 		</div>
-	);
+	)
 }

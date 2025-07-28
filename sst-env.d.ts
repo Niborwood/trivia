@@ -13,6 +13,10 @@ declare module "sst" {
       "name": string
       "type": "sst.aws.Function"
     }
+    "GameStart": {
+      "name": string
+      "type": "sst.aws.Function"
+    }
     "MyIdentityPool": {
       "id": string
       "type": "sst.aws.CognitoIdentityPool"
@@ -20,6 +24,10 @@ declare module "sst" {
     "MyUserPool": {
       "id": string
       "type": "sst.aws.CognitoUserPool"
+    }
+    "UserGames": {
+      "name": string
+      "type": "sst.aws.Dynamo"
     }
     "Web": {
       "id": string

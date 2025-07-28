@@ -21,7 +21,7 @@ function Index() {
 	return (
 		<div className="p-2">
 			<h3>Black GPT</h3>
-			<Link to="/game">Game</Link>
+			<Link to="/game/start">Game</Link>
 			<Link to="/login">Login</Link>
 		</div>
 	);

@@ -5,6 +5,7 @@ import {
 import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-identity";
 import MicrophoneStream from "microphone-stream";
 import { useCallback, useEffect, useState } from "react";
+import { useCognito } from "./useCognito";
 
 const SAMPLE_RATE = 44100;
 const AUDIO_MAX_DURATION = 5000;
@@ -21,7 +22,8 @@ const encodePCMChunk = (chunk: Buffer) => {
   return Buffer.from(buffer);
 };
 
-export const useTranscriber = () => {
+export const useTranscriber = ({ gameId }: { gameId: string }) => {
+  const { user } = useCognito();
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
   const [duration, setDuration] = useState(AUDIO_MAX_DURATION);
@@ -53,24 +55,28 @@ export const useTranscriber = () => {
     }
   };
 
-  const handleTranscript = useCallback(async (transcript: string) => {
-    const response = await fetch(
-      `https://d3ih897a92.execute-api.eu-west-3.amazonaws.co
-	m/game/question`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          question: transcript,
-        }),
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("idToken")}`,
+  const handleTranscript = useCallback(
+    async (transcript: string) => {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/game/question`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            question: transcript,
+            gameId,
+            userId: user?.username,
+          }),
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("idToken")}`,
+          },
         },
-      },
-    );
-    const { message: answer } = await response.json();
-    console.log("--- ANSWER", answer);
-    setAnswer(answer);
-  }, []);
+      );
+      const { message: answer } = await response.json();
+      console.log("--- ANSWER", answer);
+      setAnswer(answer);
+    },
+    [gameId, user?.username],
+  );
 
   const startTranscribing = async () => {
     setIsTranscribing(true);
@@ -150,9 +156,9 @@ export const useTranscriber = () => {
     microphoneStream?.stop();
     setMicrophoneStream(null);
 
-    if (transcript) {
-      await handleTranscript(transcript);
-    }
+    // if (transcript) {
+    await handleTranscript(transcript || "Est-ce que ça se passe à Rome ?");
+    // }
 
     setTranscript("");
     setDuration(AUDIO_MAX_DURATION);
