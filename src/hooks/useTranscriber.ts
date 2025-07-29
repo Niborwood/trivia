@@ -25,7 +25,7 @@ const encodePCMChunk = (chunk: Buffer) => {
 export const useTranscriber = ({ gameId }: { gameId: string }) => {
   const { user } = useCognito();
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const [isDisabled, setIsDisabled] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [duration, setDuration] = useState(AUDIO_MAX_DURATION);
   const [transcript, setTranscript] = useState("");
   const [answer, setAnswer] = useState("");
@@ -79,7 +79,7 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
   );
 
   const startTranscribing = async () => {
-    setIsTranscribing(true);
+    setIsProcessing(true);
     setAnswer("");
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
@@ -113,6 +113,8 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
     const intervalId = setInterval(() => {
       setDuration((prev) => prev - 100);
     }, 100);
+
+    setIsTranscribing(true);
 
     try {
       const startStreamTranscriptionCommand =
@@ -152,22 +154,24 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
 
   const stopTranscribing = async () => {
     console.log("--- RS STOPPING TRANSCRIBING");
+    setDuration(AUDIO_MAX_DURATION);
     setIsTranscribing(false);
-    microphoneStream?.stop();
-    setMicrophoneStream(null);
 
     // if (transcript) {
     await handleTranscript(transcript || "Est-ce que ça se passe à Rome ?");
     // }
 
+    microphoneStream?.stop();
+    setMicrophoneStream(null);
     setTranscript("");
-    setDuration(AUDIO_MAX_DURATION);
+
+    setIsProcessing(false);
   };
 
   return {
     isTranscribing,
+    isProcessing,
     transcript,
-    isDisabled,
     startTranscribing,
     stopTranscribing,
     duration,

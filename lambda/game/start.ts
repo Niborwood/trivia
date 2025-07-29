@@ -7,6 +7,8 @@ const schema = z.object({
   userId: z.string(),
 });
 
+const MAX_QUESTIONS = 20;
+
 export const handler = async (event: APIGatewayEvent) => {
   try {
     const { userId } = schema.parse(JSON.parse(event.body || "{}"));
@@ -20,7 +22,7 @@ export const handler = async (event: APIGatewayEvent) => {
       Item: {
         userId: { S: userId },
         gameId: { S: gameId },
-        maxQuestions: { N: "100" },
+        maxQuestions: { N: MAX_QUESTIONS.toString() },
         currentQuestion: { N: "0" },
         createdAt: { S: new Date().toISOString() },
         updatedAt: { S: new Date().toISOString() },

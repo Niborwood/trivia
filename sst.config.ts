@@ -62,7 +62,7 @@ export default $config({
     });
 
     // ---- DynamoDB
-    const userGames = new sst.aws.Dynamo("UserGames", {
+    const userGamesTable = new sst.aws.Dynamo("UserGames", {
       fields: {
         userId: "string", // Partition Key
         gameId: "string", // Sort Key
@@ -87,20 +87,12 @@ export default $config({
       },
     });
 
-    api.route("GET /", "lambda/hello.handler", {
-      auth: {
-        jwt: {
-          authorizer: authorizer.id,
-        },
-      },
-    });
-
     // POST /game/start
-    const gameStart = new sst.aws.Function("GameStart", {
+    const gameStartLambda = new sst.aws.Function("GameStart", {
       handler: "lambda/game/start.handler",
-      link: [userGames],
+      link: [userGamesTable],
     });
-    api.route("POST /game/start", gameStart.arn, {
+    api.route("POST /game/start", gameStartLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,
@@ -109,9 +101,9 @@ export default $config({
     });
 
     // POST /game/question
-    const gameQuestion = new sst.aws.Function("GameQuestion", {
+    const gameQuestionLambda = new sst.aws.Function("GameQuestion", {
       handler: "lambda/game/question.handler",
-      link: [userGames],
+      link: [userGamesTable],
       permissions: [
         {
           actions: ["bedrock:InvokeModel"],
@@ -119,7 +111,33 @@ export default $config({
         },
       ],
     });
-    api.route("POST /game/question", gameQuestion.arn, {
+    api.route("POST /game/{gameId}/question", gameQuestionLambda.arn, {
+      auth: {
+        jwt: {
+          authorizer: authorizer.id,
+        },
+      },
+    });
+
+    // POST /game/answer
+    const gameAnswerLambda = new sst.aws.Function("GameAnswer", {
+      handler: "lambda/game/answer.handler",
+      link: [userGamesTable],
+    });
+    api.route("POST /game/{gameId}/answer", gameAnswerLambda.arn, {
+      auth: {
+        jwt: {
+          authorizer: authorizer.id,
+        },
+      },
+    });
+
+    // GET /user/$userId/games
+    const userGamesLambda = new sst.aws.Function("UserGamesLambda", {
+      handler: "lambda/user/games.handler",
+      link: [userGamesTable],
+    });
+    api.route("GET /user/:userId/games", userGamesLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,

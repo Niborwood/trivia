@@ -9,6 +9,10 @@ declare module "sst" {
       "type": "sst.aws.ApiGatewayV2"
       "url": string
     }
+    "GameAnswer": {
+      "name": string
+      "type": "sst.aws.Function"
+    }
     "GameQuestion": {
       "name": string
       "type": "sst.aws.Function"
@@ -28,6 +32,10 @@ declare module "sst" {
     "UserGames": {
       "name": string
       "type": "sst.aws.Dynamo"
+    }
+    "UserGamesLambda": {
+      "name": string
+      "type": "sst.aws.Function"
     }
     "Web": {
       "id": string

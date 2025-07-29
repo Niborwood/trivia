@@ -30,7 +30,7 @@ function RouteComponent() {
 
       const data = await response.json();
 
-      navigate({ to: `/game/question/${data.gameId}` });
+      navigate({ to: `/game/${data.gameId}/question` });
 
       setIsLoading(false);
     }
