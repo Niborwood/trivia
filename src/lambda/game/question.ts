@@ -3,7 +3,7 @@ import type { APIGatewayEvent } from "aws-lambda";
 import z from "zod";
 import { Resource } from "sst/resource";
 import { UpdateItemCommand } from "@aws-sdk/client-dynamodb";
-import { dynamoClient, getGame, getUserData } from "lambda/utils/dynamo";
+import { dynamoClient, getGame, getUserData } from "src/lambda/utils/dynamo";
 import { marshall } from "@aws-sdk/util-dynamodb";
 import { getBedrockResponse } from "src/lambda/utils/bedrock";
 
@@ -88,6 +88,7 @@ export const handler = async (event: APIGatewayEvent) => {
       body: JSON.stringify({
         message: bedrockResponse,
         questionsLeft: game.maxQuestions - game.currentQuestion - 1,
+        history: [...game.history, { question, answer: bedrockResponse }],
       }),
     };
   } catch (error: any) {

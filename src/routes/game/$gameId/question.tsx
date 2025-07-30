@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { useTranscriber } from "../../../hooks/useTranscriber";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
@@ -11,8 +12,29 @@ export const Route = createFileRoute("/game/$gameId/question")({
 });
 
 function RouteComponent() {
+	const [answer, setAnswer] = useState<string | null>(null);
   const { gameId } = Route.useParams();
-  const { transcript, isProcessing, startTranscribing, stopTranscribing, duration, answer, isTranscribing } = useTranscriber({ gameId });
+  const handleTranscript = useCallback(
+    async (transcript: string) => {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/game/${gameId}/question`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            question: transcript,
+          }),
+          headers: {
+            Authorization: `${localStorage.getItem("accessToken")}`,
+          },
+        },
+      );
+      const { message: answer } = await response.json();
+      console.log("--- ANSWER", answer);
+      setAnswer(answer);
+    },
+    [gameId],
+  );
+  const { transcript, isProcessing, startTranscribing, stopTranscribing, duration, isTranscribing } = useTranscriber({ callback: handleTranscript });
 
 	return (
 		<div className="flex flex-col items-center justify-center gap-4">

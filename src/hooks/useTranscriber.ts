@@ -4,8 +4,7 @@ import {
 } from "@aws-sdk/client-transcribe-streaming";
 import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-identity";
 import MicrophoneStream from "microphone-stream";
-import { useCallback, useEffect, useState } from "react";
-import { useCognito } from "./useCognito";
+import { useEffect, useState } from "react";
 
 const SAMPLE_RATE = 44100;
 const AUDIO_MAX_DURATION = 5000;
@@ -22,13 +21,15 @@ const encodePCMChunk = (chunk: Buffer) => {
   return Buffer.from(buffer);
 };
 
-export const useTranscriber = ({ gameId }: { gameId: string }) => {
-  const { user } = useCognito();
+export const useTranscriber = ({
+  callback,
+}: {
+  callback: (transcript: string) => Promise<void>;
+}) => {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [duration, setDuration] = useState(AUDIO_MAX_DURATION);
   const [transcript, setTranscript] = useState("");
-  const [answer, setAnswer] = useState("");
   const [microphoneStream, setMicrophoneStream] =
     useState<MicrophoneStream | null>(null);
 
@@ -55,32 +56,8 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
     }
   };
 
-  const handleTranscript = useCallback(
-    async (transcript: string) => {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/game/question`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            question: transcript,
-            gameId,
-            userId: user?.username,
-          }),
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("idToken")}`,
-          },
-        },
-      );
-      const { message: answer } = await response.json();
-      console.log("--- ANSWER", answer);
-      setAnswer(answer);
-    },
-    [gameId, user?.username],
-  );
-
   const startTranscribing = async () => {
     setIsProcessing(true);
-    setAnswer("");
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
     });
@@ -157,9 +134,10 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
     setDuration(AUDIO_MAX_DURATION);
     setIsTranscribing(false);
 
-    // if (transcript) {
-    await handleTranscript(transcript || "Est-ce que ça se passe à Rome ?");
-    // }
+    // Callback with the transcript to process final sentence
+    if (transcript) {
+      await callback(transcript);
+    }
 
     microphoneStream?.stop();
     setMicrophoneStream(null);
@@ -175,6 +153,5 @@ export const useTranscriber = ({ gameId }: { gameId: string }) => {
     startTranscribing,
     stopTranscribing,
     duration,
-    answer,
   };
 };
