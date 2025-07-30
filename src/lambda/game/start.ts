@@ -2,17 +2,22 @@ import { PutItemCommand } from "@aws-sdk/client-dynamodb";
 import type { APIGatewayEvent } from "aws-lambda";
 import { Resource } from "sst/resource";
 import { marshall } from "@aws-sdk/util-dynamodb";
-import { dynamoClient, getStories, getUserData } from "lambda/utils/dynamo";
+import { dynamoClient, getStory, getUserData } from "lambda/utils/dynamo";
+import z from "zod";
 
 const MAX_QUESTIONS = 20;
+
+const eventBodySchema = z.object({
+  storyId: z.string(),
+});
 
 export const handler = async (event: APIGatewayEvent) => {
   try {
     const { username: userId } = getUserData(event.headers);
+    const { storyId } = eventBodySchema.parse(JSON.parse(event.body ?? "{}"));
     const gameId = crypto.randomUUID();
 
-    const stories = await getStories();
-    const randomStory = stories[Math.floor(Math.random() * stories.length)];
+    const chosenStory = await getStory(storyId);
 
     const command = new PutItemCommand({
       TableName: Resource.UserGames.name,
@@ -24,9 +29,9 @@ export const handler = async (event: APIGatewayEvent) => {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         story: {
-          storyId: randomStory.storyId,
-          excerpt: randomStory.excerpt,
-          fullStory: randomStory.fullStory,
+          storyId: chosenStory.storyId,
+          excerpt: chosenStory.excerpt,
+          fullStory: chosenStory.fullStory,
         },
         history: [],
       }),

@@ -33,6 +33,10 @@ declare module "sst" {
       "name": string
       "type": "sst.aws.Dynamo"
     }
+    "StoriesLambda": {
+      "name": string
+      "type": "sst.aws.Function"
+    }
     "UserGames": {
       "name": string
       "type": "sst.aws.Dynamo"

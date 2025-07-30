@@ -160,6 +160,19 @@ export default $config({
       },
     });
 
+    // GET /stories
+    const storiesLambda = new sst.aws.Function("StoriesLambda", {
+      handler: "src/lambda/stories.handler",
+      link: [storiesTable],
+    });
+    api.route("GET /stories", storiesLambda.arn, {
+      auth: {
+        jwt: {
+          authorizer: authorizer.id,
+        },
+      },
+    });
+
     // ---- Static Site (S3 + CloudFront)
     new sst.aws.StaticSite("WebSite", {
       build: {

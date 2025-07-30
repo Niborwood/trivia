@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useTranscriber } from "../../../hooks/useTranscriber";
+import { useTranscriber } from "@/hooks/useTranscriber";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/game/$gameId/question")({
@@ -12,8 +12,9 @@ export const Route = createFileRoute("/game/$gameId/question")({
 });
 
 function RouteComponent() {
-	const [answer, setAnswer] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<number | null>(null);
   const { gameId } = Route.useParams();
+
   const handleTranscript = useCallback(
     async (transcript: string) => {
       const response = await fetch(
@@ -29,12 +30,13 @@ function RouteComponent() {
         },
       );
       const { message: answer } = await response.json();
-      console.log("--- ANSWER", answer);
       setAnswer(answer);
     },
     [gameId],
   );
   const { transcript, isProcessing, startTranscribing, stopTranscribing, duration, isTranscribing } = useTranscriber({ callback: handleTranscript });
+
+  
 
 	return (
 		<div className="flex flex-col items-center justify-center gap-4">
