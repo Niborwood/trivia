@@ -1,4 +1,4 @@
-export const getPrompt = ({
+export const getQuestionPrompt = ({
   question,
   context,
   history,

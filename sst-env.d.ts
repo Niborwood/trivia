@@ -29,6 +29,10 @@ declare module "sst" {
       "id": string
       "type": "sst.aws.CognitoUserPool"
     }
+    "Stories": {
+      "name": string
+      "type": "sst.aws.Dynamo"
+    }
     "UserGames": {
       "name": string
       "type": "sst.aws.Dynamo"

@@ -73,6 +73,15 @@ export default $config({
       },
     });
 
+    const storiesTable = new sst.aws.Dynamo("Stories", {
+      fields: {
+        storyId: "string", // Partition Key
+      },
+      primaryIndex: {
+        hashKey: "storyId",
+      },
+    });
+
     // ---- API Gateway + Lambda
     const api = new sst.aws.ApiGatewayV2("Api", {
       cors: {
@@ -90,7 +99,7 @@ export default $config({
     // POST /game/start
     const gameStartLambda = new sst.aws.Function("GameStart", {
       handler: "lambda/game/start.handler",
-      link: [userGamesTable],
+      link: [userGamesTable, storiesTable],
     });
     api.route("POST /game/start", gameStartLambda.arn, {
       auth: {

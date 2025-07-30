@@ -1,36 +1,38 @@
-import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import { PutItemCommand } from "@aws-sdk/client-dynamodb";
 import type { APIGatewayEvent } from "aws-lambda";
-import { z } from "zod";
 import { Resource } from "sst/resource";
-
-const schema = z.object({
-  userId: z.string(),
-});
+import { marshall } from "@aws-sdk/util-dynamodb";
+import { dynamoClient, getStories, getUserData } from "lambda/utils/dynamo";
 
 const MAX_QUESTIONS = 20;
 
 export const handler = async (event: APIGatewayEvent) => {
   try {
-    const { userId } = schema.parse(JSON.parse(event.body || "{}"));
-
+    const { username: userId } = getUserData(event.headers);
     const gameId = crypto.randomUUID();
 
-    const client = new DynamoDBClient({ region: "eu-west-3" });
+    const stories = await getStories();
+    const randomStory = stories[Math.floor(Math.random() * stories.length)];
 
     const command = new PutItemCommand({
       TableName: Resource.UserGames.name,
-      Item: {
-        userId: { S: userId },
-        gameId: { S: gameId },
-        maxQuestions: { N: MAX_QUESTIONS.toString() },
-        currentQuestion: { N: "0" },
-        createdAt: { S: new Date().toISOString() },
-        updatedAt: { S: new Date().toISOString() },
-        history: { L: [] },
-      },
+      Item: marshall({
+        userId,
+        gameId,
+        maxQuestions: MAX_QUESTIONS,
+        currentQuestion: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        story: {
+          storyId: randomStory.storyId,
+          excerpt: randomStory.excerpt,
+          fullStory: randomStory.fullStory,
+        },
+        history: [],
+      }),
     });
 
-    await client.send(command);
+    await dynamoClient.send(command);
 
     return {
       statusCode: 200,
