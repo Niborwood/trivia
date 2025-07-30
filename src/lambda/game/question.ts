@@ -5,7 +5,7 @@ import { Resource } from "sst/resource";
 import { UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { dynamoClient, getGame, getUserData } from "lambda/utils/dynamo";
 import { marshall } from "@aws-sdk/util-dynamodb";
-import { getBedrockResponse } from "lambda/utils/bedrock";
+import { getBedrockResponse } from "src/lambda/utils/bedrock";
 
 const eventBodySchema = z.object({
   question: z.string(),

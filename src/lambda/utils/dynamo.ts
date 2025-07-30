@@ -1,3 +1,4 @@
+import { gameSchema, storySchema } from "src/models/schemas";
 import {
   DynamoDBClient,
   GetItemCommand,
@@ -6,37 +7,11 @@ import {
 import { marshall, unmarshall } from "@aws-sdk/util-dynamodb";
 import type { APIGatewayProxyEventHeaders } from "aws-lambda";
 import { jwtDecode } from "jwt-decode";
+import type { Game } from "src/models/schemas";
 import { Resource } from "sst";
 import z from "zod";
 
 export const dynamoClient = new DynamoDBClient({ region: "eu-west-3" });
-
-const storySchema = z.object({
-  storyId: z.string(),
-  fullStory: z.string(),
-  excerpt: z.string(),
-});
-
-const gameSchema = z.object({
-  userId: z.string(),
-  gameId: z.string().uuid(),
-  maxQuestions: z.number(),
-  currentQuestion: z.number(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  story: storySchema,
-  history: z.array(
-    z.object({
-      question: z.string(),
-      answer: z.string().nullable(),
-      createdAt: z.string(),
-      updatedAt: z.string(),
-    }),
-  ),
-});
-
-export type Game = z.infer<typeof gameSchema>;
-export type Story = z.infer<typeof storySchema>;
 
 export const getGame = async ({
   userId,

@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEvent } from "aws-lambda";
-import { getBedrockResponse } from "lambda/utils/bedrock";
-import { getGame, getUserData } from "lambda/utils/dynamo";
-import { getAnswerPrompt } from "lambda/utils/prompt";
+import { getBedrockResponse } from "src/lambda/utils/bedrock";
+import { getGame, getUserData } from "src/lambda/utils/dynamo";
+import { getAnswerPrompt } from "src/lambda/utils/prompt";
 import z from "zod";
 
 const eventPathParametersSchema = z.object({

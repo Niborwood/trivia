@@ -98,7 +98,7 @@ export default $config({
 
     // POST /game/start
     const gameStartLambda = new sst.aws.Function("GameStart", {
-      handler: "lambda/game/start.handler",
+      handler: "src/lambda/game/start.handler",
       link: [userGamesTable, storiesTable],
     });
     api.route("POST /game/start", gameStartLambda.arn, {
@@ -111,7 +111,7 @@ export default $config({
 
     // POST /game/question
     const gameQuestionLambda = new sst.aws.Function("GameQuestion", {
-      handler: "lambda/game/question.handler",
+      handler: "src/lambda/game/question.handler",
       link: [userGamesTable],
       permissions: [
         {
@@ -130,7 +130,7 @@ export default $config({
 
     // POST /game/answer
     const gameAnswerLambda = new sst.aws.Function("GameAnswer", {
-      handler: "lambda/game/answer.handler",
+      handler: "src/lambda/game/answer.handler",
       link: [userGamesTable],
       permissions: [
         {
@@ -149,7 +149,7 @@ export default $config({
 
     // GET /user/$userId/games
     const userGamesLambda = new sst.aws.Function("UserGamesLambda", {
-      handler: "lambda/user/games.handler",
+      handler: "src/lambda/user/games.handler",
       link: [userGamesTable],
     });
     api.route("GET /user/:userId/games", userGamesLambda.arn, {

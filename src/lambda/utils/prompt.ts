@@ -6,9 +6,7 @@ export const getQuestionPrompt = ({
   question: string;
   context: string;
   history?: string;
-}) => `
-
-### ROLE ET OBJECTIFS ###
+}) => `### ROLE ET OBJECTIFS ###
 
 - Tu es un expert en jeu de questions et réponses. 
 - Le but central du jeu est que l'utilisateur trouve la REPONSE FINALE (le contexte d'un fait divers) à partir d'un énoncé partiel de celui-ci.
@@ -80,8 +78,7 @@ Analyse la question posée par l'utilisateur par rapport au contexte et réponds
 - Oui
 - Non
 - Question invalide
-- Peu importe
-`;
+- Peu importe`;
 
 export const getAnswerPrompt = ({
   answer,
@@ -89,9 +86,7 @@ export const getAnswerPrompt = ({
 }: {
   answer: string;
   fullStory: string;
-}) => `
-
-### ROLE ET OBJECTIFS ###
+}) => `### ROLE ET OBJECTIFS ###
 
 - Tu es un expert en jeu de questions et réponses.
 - Le but central du jeu est que l'utilisateur trouve le CONTEXTE d'un fait divers à partir d'un énoncé partiel de celui-ci.
