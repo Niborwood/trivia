@@ -132,6 +132,12 @@ export default $config({
     const gameAnswerLambda = new sst.aws.Function("GameAnswer", {
       handler: "lambda/game/answer.handler",
       link: [userGamesTable],
+      permissions: [
+        {
+          actions: ["bedrock:InvokeModel"],
+          resources: ["*"],
+        },
+      ],
     });
     api.route("POST /game/{gameId}/answer", gameAnswerLambda.arn, {
       auth: {

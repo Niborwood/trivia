@@ -53,7 +53,10 @@ export const handler = async (event: APIGatewayEvent) => {
   });
 
   try {
-    const bedrockResponse = await getBedrockResponse({ prompt });
+    const bedrockResponse = await getBedrockResponse({
+      prompt,
+      testMode: true,
+    });
 
     // Update game
     await dynamoClient.send(
