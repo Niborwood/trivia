@@ -1,4 +1,3 @@
-import { gameSchema, storySchema } from "src/models/schemas";
 import {
   DynamoDBClient,
   GetItemCommand,
@@ -8,6 +7,11 @@ import { marshall, unmarshall } from "@aws-sdk/util-dynamodb";
 import type { APIGatewayProxyEventHeaders } from "aws-lambda";
 import { jwtDecode } from "jwt-decode";
 import type { Game } from "src/models/schemas";
+import {
+  eventHeadersSchema,
+  gameSchema,
+  storySchema,
+} from "src/models/schemas";
 import { Resource } from "sst";
 import z from "zod";
 
@@ -63,10 +67,6 @@ export const getStories = async () => {
     throw error;
   }
 };
-
-const eventHeadersSchema = z.object({
-  authorization: z.string(),
-});
 
 export const getUserData = (eventHeaders: APIGatewayProxyEventHeaders) => {
   const { authorization } = eventHeadersSchema.parse(eventHeaders);

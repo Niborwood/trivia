@@ -109,6 +109,19 @@ export default $config({
       },
     });
 
+    // GET /game/$gameId/info
+    const gameInfoLambda = new sst.aws.Function("GameInfo", {
+      handler: "src/lambda/game/info.handler",
+      link: [userGamesTable],
+    });
+    api.route("GET /game/{gameId}/info", gameInfoLambda.arn, {
+      auth: {
+        jwt: {
+          authorizer: authorizer.id,
+        },
+      },
+    });
+
     // POST /game/question
     const gameQuestionLambda = new sst.aws.Function("GameQuestion", {
       handler: "src/lambda/game/question.handler",
