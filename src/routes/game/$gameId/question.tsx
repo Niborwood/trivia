@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Brain, LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Answer } from "@/components/game/answer";
+import { AnswerDisplay } from "@/components/game/answer";
 import { AnswerButton } from "@/components/game/buttons/answerButton";
 import { HistoryButton } from "@/components/game/buttons/historyButton";
 import { InfoButton } from "@/components/game/buttons/infoButton";
@@ -101,13 +101,13 @@ function RouteComponent() {
     if (isPending) {
       return (
         <div className="grid place-items-center h-full">
-          <Brain className="animate-ping w-8 h-8" />
+          <Brain className="animate-ping w-16 h-16" />
         </div>
       );
     }
 
     if (isSuccess && isDisplayingAnswer) {
-      return <Answer answer={answer} />;
+      return <AnswerDisplay answer={answer} />;
     }
 
     if (inputMode === "transcribe") {
@@ -136,7 +136,7 @@ function RouteComponent() {
       <div className="flex justify-between mb-4 items-end">
         {/* LEFT: QUESTIONS NB */}
         <Badge variant="secondary" className="text-xl">
-          {questionsLeft} / 20
+          {questionsLeft} <span className="text-sm">❤️</span>
         </Badge>
 
         {/* RIGHT: BUTTONS */}
@@ -152,8 +152,8 @@ function RouteComponent() {
       </div>
 
       {/* MAIN CARD */}
-      <Card className="flex flex-col gap-2 h-full">
-        <h2 className="text-2xl font-bold h-full justify-between">
+      <Card className="flex flex-col gap-2 h-full justify-between">
+        <h2 className="text-2xl font-bold justify-between animate-in fade-in-0 duration-1000">
           {game?.excerpt}
         </h2>
         {getCardContent()}

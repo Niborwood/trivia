@@ -1,15 +1,15 @@
 import { twMerge } from "tailwind-merge";
 
-export const Answer = ({ answer }: { answer: string | null }) => {
+export const AnswerDisplay = ({ answer }: { answer: string | null }) => {
   const getStyle = () => {
     const defaultStyle = "text-gray-800";
 
     if (!answer) return defaultStyle;
 
-    if (answer.includes("oui")) {
+    if (answer.toLowerCase().includes("oui")) {
       return "text-green-700/60";
     }
-    if (answer.includes("non")) {
+    if (answer.toLowerCase().includes("non")) {
       return "text-red-700/60";
     }
 

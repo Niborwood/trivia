@@ -6,7 +6,7 @@ export const AnswerButton = () => {
     <Button
       rounded
       variant="light"
-      className="hover:rotate-6 transition-all bg-green-600"
+      className="hover:rotate-360 transition-all duration-1000 bg-green-600 text-white"
     >
       <Goal />
     </Button>
