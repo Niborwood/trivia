@@ -48,6 +48,21 @@ export const getGame = async ({
   }
 };
 
+export const getStory = async (storyId: string) => {
+  const command = new GetItemCommand({
+    TableName: Resource.Stories.name,
+    Key: marshall({ storyId }),
+  });
+
+  const result = await dynamoClient.send(command);
+
+  if (!result.Item) {
+    throw new Error("Story not found");
+  }
+
+  return storySchema.parse(unmarshall(result.Item));
+};
+
 export const getStories = async () => {
   try {
     const command = new ScanCommand({

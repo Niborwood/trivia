@@ -27,8 +27,6 @@ export default $config({
       },
     });
 
-    new aws.bedrock.AgentPrompt("AgentPrompt", {});
-
     // ---- Cognito
     const userPool = new sst.aws.CognitoUserPool("MyUserPool", {
       usernames: ["email"],

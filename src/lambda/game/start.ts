@@ -1,8 +1,8 @@
 import { PutItemCommand } from "@aws-sdk/client-dynamodb";
-import type { APIGatewayEvent } from "aws-lambda";
-import { Resource } from "sst/resource";
 import { marshall } from "@aws-sdk/util-dynamodb";
-import { dynamoClient, getStory, getUserData } from "lambda/utils/dynamo";
+import type { APIGatewayEvent } from "aws-lambda";
+import { dynamoClient, getStory, getUserData } from "src/lambda/utils/dynamo";
+import { Resource } from "sst/resource";
 import z from "zod";
 
 const MAX_QUESTIONS = 20;

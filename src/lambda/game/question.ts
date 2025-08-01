@@ -19,7 +19,27 @@ const eventPathParametersSchema = z.object({
   gameId: z.string(),
 });
 
+const TEST_MODE = true;
+
 export const handler = async (event: APIGatewayEvent) => {
+  if (TEST_MODE) {
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        message: "Oui",
+        history: [
+          {
+            question: "Question ?",
+            answer: "Oui",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ],
+        questionsLeft: 19,
+      }),
+    };
+  }
+
   const { gameId } = eventPathParametersSchema.parse(event.pathParameters);
   const { question } = eventBodySchema.parse(JSON.parse(event.body || "{}"));
   const { username: userId } = getUserData(event.headers);
@@ -103,7 +123,6 @@ export const handler = async (event: APIGatewayEvent) => {
       body: JSON.stringify(response),
     };
   } catch (error: any) {
-    console.error(`ERROR: Can't invoke. Reason: ${error.message}`);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: error.message }),

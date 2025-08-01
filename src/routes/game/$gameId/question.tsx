@@ -1,11 +1,15 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Edit3, Mic2 } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Brain, LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Answer } from "@/components/game/answer";
-import { TextQuestion } from "@/components/game/textQuestion";
-import { TranscribeQuestion } from "@/components/game/transcribeQuestion";
-import { Button } from "@/components/ui/button";
+import { AnswerButton } from "@/components/game/buttons/answerButton";
+import { HistoryButton } from "@/components/game/buttons/historyButton";
+import { InfoButton } from "@/components/game/buttons/infoButton";
+import { ToggleModeButton } from "@/components/game/buttons/toggleModeButton";
+import { TextMode } from "@/components/game/modes/textMode";
+import { TranscribeMode } from "@/components/game/modes/transcribeMode";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type {
   GameHistory,
@@ -16,11 +20,6 @@ import { wait } from "@/utils";
 
 export const Route = createFileRoute("/game/$gameId/question")({
   component: RouteComponent,
-  beforeLoad: async () => {
-    if (!localStorage.getItem("idToken")) {
-      redirect({ to: "/login" });
-    }
-  },
 });
 
 function RouteComponent() {
@@ -60,11 +59,11 @@ function RouteComponent() {
         setQuestionsLeft(game.questionsLeft);
         return game;
       }),
+    refetchOnWindowFocus: false,
   });
 
   const {
     mutateAsync: askQuestion,
-    data,
     isPending,
     isSuccess,
   } = useMutation({
@@ -86,6 +85,7 @@ function RouteComponent() {
 
       setHistory(data.history);
       setAnswer(data.message);
+      setQuestionsLeft(data.questionsLeft);
       setIsDisplayingAnswer(true);
     },
     onError: (error) => {
@@ -100,7 +100,9 @@ function RouteComponent() {
   const getCardContent = useCallback(() => {
     if (isPending) {
       return (
-        <div className="grid place-items-center h-full">Chargement...</div>
+        <div className="grid place-items-center h-full">
+          <Brain className="animate-ping w-8 h-8" />
+        </div>
       );
     }
 
@@ -109,9 +111,9 @@ function RouteComponent() {
     }
 
     if (inputMode === "transcribe") {
-      return <TranscribeQuestion askQuestion={askQuestion} />;
+      return <TranscribeMode askQuestion={askQuestion} />;
     }
-    return <TextQuestion askQuestion={askQuestion} />;
+    return <TextMode askQuestion={askQuestion} />;
   }, [
     isPending,
     isSuccess,
@@ -122,7 +124,7 @@ function RouteComponent() {
   ]);
 
   if (isLoading) {
-    return <div>Chargement...</div>;
+    return <LoaderCircle className="animate-spin w-16 h-16" />;
   }
 
   if (isError) {
@@ -132,32 +134,30 @@ function RouteComponent() {
   return (
     <section>
       <div className="flex justify-between mb-4 items-end">
-        <div>{questionsLeft} questions restantes</div>
+        {/* LEFT: QUESTIONS NB */}
+        <Badge variant="secondary" className="text-xl">
+          {questionsLeft} / 20
+        </Badge>
+
+        {/* RIGHT: BUTTONS */}
         <div className="flex items-center gap-2">
-          <Button
-            onClick={toggleInputMode}
-            rounded
-            className="hover:rotate-6 transition-all"
-          >
-            {inputMode === "transcribe" ? <Edit3 /> : <Mic2 />}
-          </Button>
+          <InfoButton />
+          <HistoryButton history={history} />
+          <ToggleModeButton
+            inputMode={inputMode}
+            toggleInputMode={toggleInputMode}
+          />
+          <AnswerButton />
         </div>
       </div>
 
+      {/* MAIN CARD */}
       <Card className="flex flex-col gap-2 h-full">
-        <h2 className="text-2xl font-bold">{game?.excerpt}</h2>
+        <h2 className="text-2xl font-bold h-full justify-between">
+          {game?.excerpt}
+        </h2>
         {getCardContent()}
       </Card>
-
-      {data && <p>{data.message}</p>}
-      <ul>
-        {history.map((history) => (
-          <li key={history.createdAt}>
-            <p>{history.question}</p>
-            <p>{history.answer}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

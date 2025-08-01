@@ -5,7 +5,7 @@ interface TranscribeProps {
   askQuestion: (question: string) => Promise<GameQuestionResponse>;
 }
 
-export const TranscribeQuestion = ({ askQuestion }: TranscribeProps) => {
+export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
   const {
     transcript,
     isProcessing,
