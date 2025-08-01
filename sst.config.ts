@@ -12,7 +12,6 @@ export default $config({
       providers: {
         aws: {
           region: "eu-west-3",
-          version: "7.1.0",
         },
       },
     };
@@ -63,11 +62,11 @@ export default $config({
     const userGamesTable = new sst.aws.Dynamo("UserGames", {
       fields: {
         userId: "string", // Partition Key
-        gameId: "string", // Sort Key
+        storyId: "string", // Sort Key
       },
       primaryIndex: {
         hashKey: "userId",
-        rangeKey: "gameId",
+        rangeKey: "storyId",
       },
     });
 
@@ -107,12 +106,12 @@ export default $config({
       },
     });
 
-    // GET /game/$gameId/info
+    // GET /game/$storyId/info
     const gameInfoLambda = new sst.aws.Function("GameInfo", {
       handler: "src/lambda/game/info.handler",
       link: [userGamesTable],
     });
-    api.route("GET /game/{gameId}/info", gameInfoLambda.arn, {
+    api.route("GET /game/{storyId}/info", gameInfoLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,
@@ -131,7 +130,7 @@ export default $config({
         },
       ],
     });
-    api.route("POST /game/{gameId}/question", gameQuestionLambda.arn, {
+    api.route("POST /game/{storyId}/question", gameQuestionLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,
@@ -150,7 +149,7 @@ export default $config({
         },
       ],
     });
-    api.route("POST /game/{gameId}/answer", gameAnswerLambda.arn, {
+    api.route("POST /game/{storyId}/answer", gameAnswerLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,
@@ -163,7 +162,7 @@ export default $config({
       handler: "src/lambda/user/games.handler",
       link: [userGamesTable],
     });
-    api.route("GET /user/:userId/games", userGamesLambda.arn, {
+    api.route("GET /user/{userId}/games", userGamesLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,

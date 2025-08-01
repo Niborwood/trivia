@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import type { Story } from "@/models/schemas";
 import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import type { Story } from "@/models/schemas";
 
 export const Route = createFileRoute("/game/start")({
   component: RouteComponent,
@@ -47,7 +47,7 @@ function RouteComponent() {
 
     const data = await response.json();
 
-    navigate({ to: `/game/${data.gameId}/question` });
+    navigate({ to: `/game/${data.storyId}/question` });
   };
 
   if (isLoading) return <div>Loading stories...</div>;
@@ -69,7 +69,9 @@ function RouteComponent() {
             type="button"
             className="bg-white text-black p-2 rounded-md"
           >
-            <div className="border-3 rounded-md border-black p-2">{story.excerpt}</div>
+            <div className="border-3 rounded-md border-black p-2">
+              {story.excerpt}
+            </div>
           </button>
         ))}
       </div>

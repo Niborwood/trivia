@@ -4,14 +4,14 @@ import type { GameInfo } from "@/models/schemas";
 import { getGame, getUserData } from "../utils/dynamo";
 
 const eventPathSchema = z.object({
-  gameId: z.string(),
+  storyId: z.string(),
 });
 
 export const handler = async (event: APIGatewayProxyEvent) => {
   try {
-    const { gameId } = eventPathSchema.parse(event.pathParameters);
+    const { storyId } = eventPathSchema.parse(event.pathParameters);
     const { username: userId } = getUserData(event.headers);
-    const game = await getGame({ userId, gameId });
+    const game = await getGame({ userId, storyId });
     const gameInfo: GameInfo = {
       questionsLeft: game.maxQuestions - game.currentQuestion,
       excerpt: game.story.excerpt,

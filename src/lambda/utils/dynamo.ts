@@ -19,17 +19,17 @@ export const dynamoClient = new DynamoDBClient({ region: "eu-west-3" });
 
 export const getGame = async ({
   userId,
-  gameId,
+  storyId,
 }: {
   userId: string;
-  gameId: string;
+  storyId: string;
 }): Promise<Game> => {
   try {
     const command = new GetItemCommand({
       TableName: Resource.UserGames.name,
       Key: marshall({
         userId,
-        gameId,
+        storyId,
       }),
     });
 

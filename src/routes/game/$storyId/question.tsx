@@ -18,12 +18,12 @@ import type {
 } from "@/models/schemas";
 import { wait } from "@/utils";
 
-export const Route = createFileRoute("/game/$gameId/question")({
+export const Route = createFileRoute("/game/$storyId/question")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { gameId } = Route.useParams();
+  const { storyId } = Route.useParams();
   const [inputMode, setInputMode] = useState<"transcribe" | "text">("text");
   const [history, setHistory] = useState<GameHistory[]>([]);
   const [questionsLeft, setQuestionsLeft] = useState<number | null>(null);
@@ -47,9 +47,9 @@ function RouteComponent() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["game", gameId],
+    queryKey: ["game", storyId],
     queryFn: () =>
-      fetch(`${import.meta.env.VITE_API_URL}/game/${gameId}/info`, {
+      fetch(`${import.meta.env.VITE_API_URL}/game/${storyId}/info`, {
         headers: {
           Authorization: `${localStorage.getItem("accessToken")}`,
         },
@@ -68,7 +68,7 @@ function RouteComponent() {
     isSuccess,
   } = useMutation({
     mutationFn: (question: string) =>
-      fetch(`${import.meta.env.VITE_API_URL}/game/${gameId}/question`, {
+      fetch(`${import.meta.env.VITE_API_URL}/game/${storyId}/question`, {
         method: "POST",
         body: JSON.stringify({ question }),
         headers: {

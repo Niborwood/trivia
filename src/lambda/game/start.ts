@@ -1,4 +1,7 @@
-import { PutItemCommand } from "@aws-sdk/client-dynamodb";
+import {
+  ConditionalCheckFailedException,
+  PutItemCommand,
+} from "@aws-sdk/client-dynamodb";
 import { marshall } from "@aws-sdk/util-dynamodb";
 import type { APIGatewayEvent } from "aws-lambda";
 import { dynamoClient, getStory, getUserData } from "src/lambda/utils/dynamo";
@@ -15,7 +18,6 @@ export const handler = async (event: APIGatewayEvent) => {
   try {
     const { username: userId } = getUserData(event.headers);
     const { storyId } = eventBodySchema.parse(JSON.parse(event.body ?? "{}"));
-    const gameId = crypto.randomUUID();
 
     const chosenStory = await getStory(storyId);
 
@@ -23,11 +25,12 @@ export const handler = async (event: APIGatewayEvent) => {
       TableName: Resource.UserGames.name,
       Item: marshall({
         userId,
-        gameId,
+        storyId,
         maxQuestions: MAX_QUESTIONS,
         currentQuestion: 0,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        status: "pending",
         story: {
           storyId: chosenStory.storyId,
           excerpt: chosenStory.excerpt,
@@ -35,14 +38,27 @@ export const handler = async (event: APIGatewayEvent) => {
         },
         history: [],
       }),
+      ConditionExpression:
+        "attribute_not_exists(userId) AND attribute_not_exists(storyId)",
     });
 
-    await dynamoClient.send(command);
+    try {
+      await dynamoClient.send(command);
 
-    return {
-      statusCode: 200,
-      body: JSON.stringify({ gameId }),
-    };
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ storyId }),
+      };
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) {
+        return {
+          statusCode: 200,
+          body: JSON.stringify({ storyId }),
+        };
+      }
+
+      throw error;
+    }
   } catch (error) {
     return {
       statusCode: 500,

@@ -5,7 +5,7 @@ import { getAnswerPrompt } from "src/lambda/utils/prompt";
 import z from "zod";
 
 const eventPathParametersSchema = z.object({
-  gameId: z.string(),
+  storyId: z.string(),
 });
 
 const eventBodySchema = z.object({
@@ -13,11 +13,11 @@ const eventBodySchema = z.object({
 });
 
 export const handler = async (event: APIGatewayProxyEvent) => {
-  const { gameId } = eventPathParametersSchema.parse(event.pathParameters);
+  const { storyId } = eventPathParametersSchema.parse(event.pathParameters);
   const { username: userId } = getUserData(event.headers);
   const { answer } = eventBodySchema.parse(JSON.parse(event.body || "{}"));
 
-  const game = await getGame({ userId, gameId });
+  const game = await getGame({ userId, storyId });
 
   const prompt = getAnswerPrompt({
     answer,

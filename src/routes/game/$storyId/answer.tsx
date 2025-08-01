@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranscriber } from "@/hooks/useTranscriber";
 
-export const Route = createFileRoute("/game/$gameId/answer")({
+export const Route = createFileRoute("/game/$storyId/answer")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { gameId } = Route.useParams();
+  const { storyId } = Route.useParams();
   const { startTranscribing } = useTranscriber({ callback: () => {} });
 
   return (

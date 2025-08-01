@@ -8,11 +8,12 @@ export const storySchema = z.object({
 
 export const gameSchema = z.object({
   userId: z.string(),
-  gameId: z.string().uuid(),
+  storyId: z.string().min(1),
   maxQuestions: z.number(),
   currentQuestion: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  status: z.enum(["pending", "won", "lost"]),
   story: storySchema,
   history: z.array(
     z.object({

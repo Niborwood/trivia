@@ -16,7 +16,7 @@ const eventBodySchema = z.object({
 });
 
 const eventPathParametersSchema = z.object({
-  gameId: z.string(),
+  storyId: z.string(),
 });
 
 const TEST_MODE = true;
@@ -40,11 +40,11 @@ export const handler = async (event: APIGatewayEvent) => {
     };
   }
 
-  const { gameId } = eventPathParametersSchema.parse(event.pathParameters);
+  const { storyId } = eventPathParametersSchema.parse(event.pathParameters);
   const { question } = eventBodySchema.parse(JSON.parse(event.body || "{}"));
   const { username: userId } = getUserData(event.headers);
 
-  const game = await getGame({ userId, gameId });
+  const game = await getGame({ userId, storyId });
 
   // Early return if game not found
   if (!game) {
@@ -88,7 +88,7 @@ export const handler = async (event: APIGatewayEvent) => {
     await dynamoClient.send(
       new UpdateItemCommand({
         TableName: Resource.UserGames.name,
-        Key: marshall({ userId, gameId }),
+        Key: marshall({ userId, storyId }),
         UpdateExpression:
           "ADD currentQuestion :inc SET history = list_append(history, :newEntry)",
         ExpressionAttributeValues: {
