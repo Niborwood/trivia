@@ -1,6 +1,6 @@
 import {
-  TranscribeStreamingClient,
   StartStreamTranscriptionCommand,
+  TranscribeStreamingClient,
 } from "@aws-sdk/client-transcribe-streaming";
 import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-identity";
 import MicrophoneStream from "microphone-stream";
@@ -15,7 +15,7 @@ const encodePCMChunk = (chunk: Buffer) => {
   const buffer = new ArrayBuffer(input.length * 2);
   const view = new DataView(buffer);
   for (let i = 0; i < input.length; i++, offset += 2) {
-    let s = Math.max(-1, Math.min(1, input[i]));
+    const s = Math.max(-1, Math.min(1, input[i]));
     view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
   return Buffer.from(buffer);
@@ -24,7 +24,7 @@ const encodePCMChunk = (chunk: Buffer) => {
 export const useTranscriber = ({
   callback,
 }: {
-  callback: (transcript: string) => Promise<void>;
+  callback: (transcript: string) => any;
 }) => {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);

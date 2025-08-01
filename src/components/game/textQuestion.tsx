@@ -1,5 +1,9 @@
+import { Send } from "lucide-react";
+import type { GameQuestionResponse } from "@/models/schemas";
+import { Button } from "../ui/button";
+
 interface TextQuestionProps {
-  askQuestion: (question: string) => Promise<void>;
+  askQuestion: (question: string) => Promise<GameQuestionResponse>;
 }
 
 export const TextQuestion = ({ askQuestion }: TextQuestionProps) => {
@@ -11,14 +15,21 @@ export const TextQuestion = ({ askQuestion }: TextQuestionProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <textarea
+        className="mt-4 w-full italic text-shadow-zinc-700 focus-visible:outline-none"
         name="question"
-        placeholder="Ask a question"
+        placeholder="L'histoire se passe-t-elle avant 1980 ?"
         id="question"
+        rows={10}
       />
-      <button type="submit">Ask</button>
+      <Button
+        type="submit"
+        variant="dark"
+        className="self-end flex items-center gap-2"
+      >
+        <Send className="w-4 h-4" /> Poser la question
+      </Button>
     </form>
   );
 };

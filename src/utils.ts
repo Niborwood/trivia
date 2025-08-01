@@ -1,6 +1,2 @@
-const answerMap = {
-  oui: 0,
-  non: 1,
-  "question invalide": 2,
-  "je ne sais pas": 3,
-};
+export const wait = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms));

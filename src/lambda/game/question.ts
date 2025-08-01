@@ -1,14 +1,18 @@
-import { getQuestionPrompt } from "../utils/prompt";
-import type { APIGatewayEvent } from "aws-lambda";
-import z from "zod";
-import { Resource } from "sst/resource";
 import { UpdateItemCommand } from "@aws-sdk/client-dynamodb";
-import { dynamoClient, getGame, getUserData } from "src/lambda/utils/dynamo";
 import { marshall } from "@aws-sdk/util-dynamodb";
+import type { APIGatewayEvent } from "aws-lambda";
 import { getBedrockResponse } from "src/lambda/utils/bedrock";
+import { dynamoClient, getGame, getUserData } from "src/lambda/utils/dynamo";
+import { Resource } from "sst/resource";
+import z from "zod";
+import { gameQuestionResponseSchema } from "@/models/schemas";
+import { getQuestionPrompt } from "../utils/prompt";
 
 const eventBodySchema = z.object({
-  question: z.string(),
+  question: z
+    .string()
+    .min(3, "La question doit contenir au moins 3 caractères")
+    .max(1000, "La question ne doit pas dépasser 1000 caractères"),
 });
 
 const eventPathParametersSchema = z.object({
@@ -58,6 +62,8 @@ export const handler = async (event: APIGatewayEvent) => {
       testMode: true,
     });
 
+    const now = new Date().toISOString();
+
     // Update game
     await dynamoClient.send(
       new UpdateItemCommand({
@@ -73,8 +79,8 @@ export const handler = async (event: APIGatewayEvent) => {
                 M: marshall({
                   question,
                   answer: bedrockResponse,
-                  createdAt: new Date().toISOString(),
-                  updatedAt: new Date().toISOString(),
+                  createdAt: now,
+                  updatedAt: now,
                 }),
               },
             ],
@@ -83,13 +89,18 @@ export const handler = async (event: APIGatewayEvent) => {
       }),
     );
 
+    const response = gameQuestionResponseSchema.parse({
+      message: bedrockResponse,
+      questionsLeft: game.maxQuestions - game.currentQuestion - 1,
+      history: [
+        ...game.history,
+        { question, answer: bedrockResponse, createdAt: now, updatedAt: now },
+      ],
+    });
+
     return {
       statusCode: 200,
-      body: JSON.stringify({
-        message: bedrockResponse,
-        questionsLeft: game.maxQuestions - game.currentQuestion - 1,
-        history: [...game.history, { question, answer: bedrockResponse }],
-      }),
+      body: JSON.stringify(response),
     };
   } catch (error: any) {
     console.error(`ERROR: Can't invoke. Reason: ${error.message}`);
