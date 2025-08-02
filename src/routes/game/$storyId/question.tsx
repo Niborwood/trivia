@@ -135,7 +135,7 @@ function RouteComponent() {
     <section>
       <div className="flex justify-between mb-4 items-end">
         {/* LEFT: QUESTIONS NB */}
-        <Badge variant="secondary" className="text-xl">
+        <Badge variant="secondary" className="text-xl font-bold">
           {questionsLeft} <span className="text-sm">❤️</span>
         </Badge>
 

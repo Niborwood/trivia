@@ -7,10 +7,10 @@ export const AnswerDisplay = ({ answer }: { answer: string | null }) => {
     if (!answer) return defaultStyle;
 
     if (answer.toLowerCase().includes("oui")) {
-      return "text-green-700/60";
+      return "text-green-700";
     }
     if (answer.toLowerCase().includes("non")) {
-      return "text-red-700/60";
+      return "text-red-700";
     }
 
     return defaultStyle;

@@ -18,7 +18,11 @@ export const ToggleModeButton = ({
       aria-label={`Passer en mode ${inputMode === "transcribe" ? "texte" : "audio"}`}
       title={`Passer en mode ${inputMode === "transcribe" ? "texte" : "audio"}`}
     >
-      {inputMode === "transcribe" ? <Keyboard /> : <Mic2 />}
+      {inputMode === "transcribe" ? (
+        <Keyboard strokeWidth={2.5} />
+      ) : (
+        <Mic2 strokeWidth={2.5} />
+      )}
     </Button>
   );
 };

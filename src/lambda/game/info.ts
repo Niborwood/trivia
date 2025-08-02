@@ -10,10 +10,6 @@ const eventPathSchema = z.object({
 export const handler = async (
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ) => {
-  console.log(
-    "--- EVENT REQUEST CONTEXT",
-    event.requestContext.authorizer?.jwt.claims,
-  );
   try {
     const { storyId } = eventPathSchema.parse(event.pathParameters);
     const { username: userId } = getUserData(event.requestContext.authorizer);

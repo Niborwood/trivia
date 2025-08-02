@@ -13,8 +13,11 @@ const RootComponent = () => {
   return (
     <>
       <div className="bg-black grid place-items-center h-screen text-white p-4">
-        <div className="absolute top-2 right-2 z-10 text-2xl font-extrabold uppercase">
-          Noir <span className="text-red-500">Stories</span>
+        <div className="absolute top-2 right-0 z-10 text-3xl font-extrabold uppercase">
+          <span className="text-white relative right-9">Noir</span>
+          <span className="text-red-500 flex flex-col leading-none rotate-90 translate-y-3">
+            Stories
+          </span>
         </div>
         <Outlet />
       </div>
