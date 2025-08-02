@@ -13,7 +13,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameStartRouteImport } from './routes/game/start'
 import { Route as GameStoryIdQuestionRouteImport } from './routes/game/$storyId/question'
-import { Route as GameStoryIdAnswerRouteImport } from './routes/game/$storyId/answer'
+import { Route as GameStoryIdFinalRouteImport } from './routes/game/$storyId/final'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -35,9 +35,9 @@ const GameStoryIdQuestionRoute = GameStoryIdQuestionRouteImport.update({
   path: '/game/$storyId/question',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameStoryIdAnswerRoute = GameStoryIdAnswerRouteImport.update({
-  id: '/game/$storyId/answer',
-  path: '/game/$storyId/answer',
+const GameStoryIdFinalRoute = GameStoryIdFinalRouteImport.update({
+  id: '/game/$storyId/final',
+  path: '/game/$storyId/final',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -45,14 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
-  '/game/$storyId/answer': typeof GameStoryIdAnswerRoute
+  '/game/$storyId/final': typeof GameStoryIdFinalRoute
   '/game/$storyId/question': typeof GameStoryIdQuestionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
-  '/game/$storyId/answer': typeof GameStoryIdAnswerRoute
+  '/game/$storyId/final': typeof GameStoryIdFinalRoute
   '/game/$storyId/question': typeof GameStoryIdQuestionRoute
 }
 export interface FileRoutesById {
@@ -60,7 +60,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
-  '/game/$storyId/answer': typeof GameStoryIdAnswerRoute
+  '/game/$storyId/final': typeof GameStoryIdFinalRoute
   '/game/$storyId/question': typeof GameStoryIdQuestionRoute
 }
 export interface FileRouteTypes {
@@ -69,21 +69,21 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/game/start'
-    | '/game/$storyId/answer'
+    | '/game/$storyId/final'
     | '/game/$storyId/question'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/game/start'
-    | '/game/$storyId/answer'
+    | '/game/$storyId/final'
     | '/game/$storyId/question'
   id:
     | '__root__'
     | '/'
     | '/login'
     | '/game/start'
-    | '/game/$storyId/answer'
+    | '/game/$storyId/final'
     | '/game/$storyId/question'
   fileRoutesById: FileRoutesById
 }
@@ -91,7 +91,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   GameStartRoute: typeof GameStartRoute
-  GameStoryIdAnswerRoute: typeof GameStoryIdAnswerRoute
+  GameStoryIdFinalRoute: typeof GameStoryIdFinalRoute
   GameStoryIdQuestionRoute: typeof GameStoryIdQuestionRoute
 }
 
@@ -125,11 +125,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameStoryIdQuestionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game/$storyId/answer': {
-      id: '/game/$storyId/answer'
-      path: '/game/$storyId/answer'
-      fullPath: '/game/$storyId/answer'
-      preLoaderRoute: typeof GameStoryIdAnswerRouteImport
+    '/game/$storyId/final': {
+      id: '/game/$storyId/final'
+      path: '/game/$storyId/final'
+      fullPath: '/game/$storyId/final'
+      preLoaderRoute: typeof GameStoryIdFinalRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -139,7 +139,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   GameStartRoute: GameStartRoute,
-  GameStoryIdAnswerRoute: GameStoryIdAnswerRoute,
+  GameStoryIdFinalRoute: GameStoryIdFinalRoute,
   GameStoryIdQuestionRoute: GameStoryIdQuestionRoute,
 }
 export const routeTree = rootRouteImport

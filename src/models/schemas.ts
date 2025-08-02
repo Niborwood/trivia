@@ -37,6 +37,10 @@ export const gameQuestionResponseSchema = z.object({
   history: z.array(gameHistorySchema),
 });
 
+export const gameAnswerResponseSchema = z.object({
+  evaluation: z.number(),
+});
+
 export const gameInfoSchema = z.object({
   questionsLeft: z.number(),
   excerpt: z.string(),
@@ -48,3 +52,4 @@ export type Story = z.infer<typeof storySchema>;
 export type GameInfo = z.infer<typeof gameInfoSchema>;
 export type GameHistory = z.infer<typeof gameHistorySchema>;
 export type GameQuestionResponse = z.infer<typeof gameQuestionResponseSchema>;
+export type GameAnswerResponse = z.infer<typeof gameAnswerResponseSchema>;

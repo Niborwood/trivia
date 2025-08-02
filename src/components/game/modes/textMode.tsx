@@ -1,41 +1,65 @@
-import { MessageCircleQuestionMark, Terminal } from "lucide-react";
+import { MessageCircleQuestionMark, Send, Terminal } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import type { GameQuestionResponse } from "@/models/schemas";
 
 interface TextQuestionProps {
+  isAnswerMode: boolean;
   askQuestion: (question: string) => Promise<GameQuestionResponse>;
+  askAnswer: (answer: string) => Promise<any>;
 }
 
-export const TextMode = ({ askQuestion }: TextQuestionProps) => {
+export const TextMode = ({
+  isAnswerMode,
+  askQuestion,
+  askAnswer,
+}: TextQuestionProps) => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
-    const question = formData.get("question") as string;
-    askQuestion(question);
+    const prompt = formData.get("prompt") as string;
+    console.log(prompt);
+
+    if (isAnswerMode) {
+      askAnswer(prompt);
+    } else {
+      askQuestion(prompt);
+    }
   };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-2 animate-in fade-in-0 duration-1000"
+      className="flex flex-col justify-between h-full animate-in fade-in-0 duration-1000"
     >
       <div className="flex gap-2 items-start">
         <Terminal className="mt-1 animate-pulse" strokeWidth={2.5} />
         <textarea
           className="w-full italic text-zinc-700 focus-visible:outline-none text-xl resize-none"
-          name="question"
-          placeholder="L'histoire se passe-t-elle avant 1980 ?"
-          id="question"
-          rows={10}
+          name="prompt"
+          placeholder={
+            isAnswerMode
+              ? "Propose une explication complète de l'histoire"
+              : "L'histoire se passe-t-elle avant 1980 ?"
+          }
+          id="prompt"
+          rows={5}
         />
       </div>
       <div className="flex justify-end gap-2">
         <Button
           type="submit"
           variant="dark"
-          className="self-end flex items-center gap-2"
+          className={twMerge(
+            "self-end flex items-center gap-2",
+            isAnswerMode && "bg-green-600",
+          )}
         >
-          <MessageCircleQuestionMark strokeWidth={2.5} />
+          {isAnswerMode ? (
+            <Send strokeWidth={2.5} />
+          ) : (
+            <MessageCircleQuestionMark strokeWidth={2.5} />
+          )}
         </Button>
       </div>
     </form>

@@ -1,6 +1,6 @@
 import { twMerge } from "tailwind-merge";
 
-export const AnswerDisplay = ({ answer }: { answer: string | null }) => {
+export const QuestionResponsePart = ({ answer }: { answer: string | null }) => {
   const getStyle = () => {
     const defaultStyle = "text-gray-800";
 
