@@ -3,7 +3,7 @@ import {
   PutItemCommand,
 } from "@aws-sdk/client-dynamodb";
 import { marshall } from "@aws-sdk/util-dynamodb";
-import type { APIGatewayEvent } from "aws-lambda";
+import type { APIGatewayProxyEventV2WithJWTAuthorizer } from "aws-lambda";
 import { dynamoClient, getStory, getUserData } from "src/lambda/utils/dynamo";
 import { Resource } from "sst/resource";
 import z from "zod";
@@ -14,9 +14,11 @@ const eventBodySchema = z.object({
   storyId: z.string(),
 });
 
-export const handler = async (event: APIGatewayEvent) => {
+export const handler = async (
+  event: APIGatewayProxyEventV2WithJWTAuthorizer,
+) => {
   try {
-    const { username: userId } = getUserData(event.headers);
+    const { username: userId } = getUserData(event.requestContext.authorizer);
     const { storyId } = eventBodySchema.parse(JSON.parse(event.body ?? "{}"));
 
     const chosenStory = await getStory(storyId);
@@ -32,7 +34,6 @@ export const handler = async (event: APIGatewayEvent) => {
         updatedAt: new Date().toISOString(),
         status: "pending",
         story: {
-          storyId: chosenStory.storyId,
           excerpt: chosenStory.excerpt,
           fullStory: chosenStory.fullStory,
         },

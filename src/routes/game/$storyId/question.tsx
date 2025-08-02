@@ -153,9 +153,7 @@ function RouteComponent() {
 
       {/* MAIN CARD */}
       <Card className="flex flex-col gap-2 h-full justify-between">
-        <h2 className="text-2xl font-bold justify-between animate-in fade-in-0 duration-1000">
-          {game?.excerpt}
-        </h2>
+        <h2 className="text-2xl font-bold justify-between">{game?.excerpt}</h2>
         {getCardContent()}
       </Card>
     </section>

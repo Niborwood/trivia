@@ -1,6 +1,6 @@
 import { UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { marshall } from "@aws-sdk/util-dynamodb";
-import type { APIGatewayEvent } from "aws-lambda";
+import type { APIGatewayProxyEventV2WithJWTAuthorizer } from "aws-lambda";
 import { getBedrockResponse } from "src/lambda/utils/bedrock";
 import { dynamoClient, getGame, getUserData } from "src/lambda/utils/dynamo";
 import { Resource } from "sst/resource";
@@ -21,7 +21,9 @@ const eventPathParametersSchema = z.object({
 
 const TEST_MODE = true;
 
-export const handler = async (event: APIGatewayEvent) => {
+export const handler = async (
+  event: APIGatewayProxyEventV2WithJWTAuthorizer,
+) => {
   if (TEST_MODE) {
     return {
       statusCode: 200,
@@ -42,7 +44,7 @@ export const handler = async (event: APIGatewayEvent) => {
 
   const { storyId } = eventPathParametersSchema.parse(event.pathParameters);
   const { question } = eventBodySchema.parse(JSON.parse(event.body || "{}"));
-  const { username: userId } = getUserData(event.headers);
+  const { username: userId } = getUserData(event.requestContext.authorizer);
 
   const game = await getGame({ userId, storyId });
 

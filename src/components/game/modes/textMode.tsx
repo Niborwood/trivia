@@ -15,7 +15,10 @@ export const TextMode = ({ askQuestion }: TextQuestionProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-2 animate-in fade-in-0 duration-1000"
+    >
       <div className="flex gap-2 items-start">
         <Terminal className="mt-1 animate-pulse" />
         <textarea

@@ -1,7 +1,6 @@
 import z from "zod";
 
 export const storySchema = z.object({
-  storyId: z.string(),
   fullStory: z.string(),
   excerpt: z.string(),
 });
@@ -42,10 +41,6 @@ export const gameInfoSchema = z.object({
   questionsLeft: z.number(),
   excerpt: z.string(),
   history: z.array(gameHistorySchema),
-});
-
-export const eventHeadersSchema = z.object({
-  authorization: z.string(),
 });
 
 export type Game = z.infer<typeof gameSchema>;

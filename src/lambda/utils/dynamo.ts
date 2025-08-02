@@ -4,14 +4,9 @@ import {
   ScanCommand,
 } from "@aws-sdk/client-dynamodb";
 import { marshall, unmarshall } from "@aws-sdk/util-dynamodb";
-import type { APIGatewayProxyEventHeaders } from "aws-lambda";
-import { jwtDecode } from "jwt-decode";
+import type { APIGatewayEventRequestContextJWTAuthorizer } from "aws-lambda";
 import type { Game } from "src/models/schemas";
-import {
-  eventHeadersSchema,
-  gameSchema,
-  storySchema,
-} from "src/models/schemas";
+import { gameSchema, storySchema } from "src/models/schemas";
 import { Resource } from "sst";
 import z from "zod";
 
@@ -76,17 +71,21 @@ export const getStories = async () => {
       throw new Error("No stories found");
     }
 
-    return z.array(storySchema).parse(stories);
+    return z.array(storySchema.extend({ storyId: z.string() })).parse(stories);
   } catch (error) {
     console.error(error);
     throw error;
   }
 };
 
-export const getUserData = (eventHeaders: APIGatewayProxyEventHeaders) => {
-  const { authorization } = eventHeadersSchema.parse(eventHeaders);
-  const decodedToken = jwtDecode<{ username: string }>(authorization);
+export const getUserData = (
+  authorizer: APIGatewayEventRequestContextJWTAuthorizer,
+) => {
+  if (typeof authorizer.jwt.claims.username !== "string") {
+    throw new Error("Malformed username");
+  }
+
   return {
-    username: decodedToken.username,
+    username: authorizer.jwt.claims.username,
   };
 };

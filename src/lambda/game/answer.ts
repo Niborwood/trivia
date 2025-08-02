@@ -1,4 +1,4 @@
-import type { APIGatewayProxyEvent } from "aws-lambda";
+import type { APIGatewayProxyEventV2WithJWTAuthorizer } from "aws-lambda";
 import { getBedrockResponse } from "src/lambda/utils/bedrock";
 import { getGame, getUserData } from "src/lambda/utils/dynamo";
 import { getAnswerPrompt } from "src/lambda/utils/prompt";
@@ -12,9 +12,11 @@ const eventBodySchema = z.object({
   answer: z.string(),
 });
 
-export const handler = async (event: APIGatewayProxyEvent) => {
+export const handler = async (
+  event: APIGatewayProxyEventV2WithJWTAuthorizer,
+) => {
   const { storyId } = eventPathParametersSchema.parse(event.pathParameters);
-  const { username: userId } = getUserData(event.headers);
+  const { username: userId } = getUserData(event.requestContext.authorizer);
   const { answer } = eventBodySchema.parse(JSON.parse(event.body || "{}"));
 
   const game = await getGame({ userId, storyId });

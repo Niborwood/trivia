@@ -16,14 +16,21 @@ export const AnswerDisplay = ({ answer }: { answer: string | null }) => {
     return defaultStyle;
   };
 
+  const getEmoji = () => {
+    if (!answer) return "";
+    if (answer.toLowerCase().includes("oui")) return "👍";
+    if (answer.toLowerCase().includes("non")) return "👎";
+    return "🥸";
+  };
+
   return (
     <div
       className={twMerge(
-        "grid place-items-center h-full text-6xl font-extrabold rounded-md p-4 uppercase",
+        "grid place-items-center h-full text-6xl font-extrabold rounded-md p-4 uppercase animate-in fade-in-0 duration-1000",
         getStyle(),
       )}
     >
-      {answer}
+      {answer} {getEmoji()}
     </div>
   );
 };
