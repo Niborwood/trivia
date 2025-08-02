@@ -20,7 +20,7 @@ export const TextMode = ({ askQuestion }: TextQuestionProps) => {
       className="flex flex-col gap-2 animate-in fade-in-0 duration-1000"
     >
       <div className="flex gap-2 items-start">
-        <Terminal className="mt-1 animate-pulse" />
+        <Terminal className="mt-1 animate-pulse" strokeWidth={2.5} />
         <textarea
           className="w-full italic text-zinc-700 focus-visible:outline-none text-xl resize-none"
           name="question"
@@ -35,7 +35,7 @@ export const TextMode = ({ askQuestion }: TextQuestionProps) => {
           variant="dark"
           className="self-end flex items-center gap-2"
         >
-          <MessageCircleQuestionMark />
+          <MessageCircleQuestionMark strokeWidth={2.5} />
         </Button>
       </div>
     </form>

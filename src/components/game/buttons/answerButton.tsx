@@ -8,7 +8,7 @@ export const AnswerButton = () => {
       variant="light"
       className="hover:rotate-360 transition-all duration-1000 bg-green-600 text-white"
     >
-      <Goal />
+      <Goal strokeWidth={2.5} />
     </Button>
   );
 };

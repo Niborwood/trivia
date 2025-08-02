@@ -101,7 +101,7 @@ function RouteComponent() {
     if (isPending) {
       return (
         <div className="grid place-items-center h-full">
-          <Brain className="animate-ping w-16 h-16" />
+          <Brain className="animate-ping w-16 h-16" strokeWidth={2.5} />
         </div>
       );
     }
@@ -124,7 +124,9 @@ function RouteComponent() {
   ]);
 
   if (isLoading) {
-    return <LoaderCircle className="animate-spin w-16 h-16" />;
+    return (
+      <LoaderCircle className="animate-spin w-16 h-16" strokeWidth={2.5} />
+    );
   }
 
   if (isError) {

@@ -19,7 +19,7 @@ export const InfoButton = () => {
           aria-label="Consulter les informations"
           title="Consulter les informations"
         >
-          <Info />
+          <Info strokeWidth={2.5} />
         </Button>
       </DialogTrigger>
       <DialogContent>

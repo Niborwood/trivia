@@ -28,7 +28,7 @@ export const HistoryButton = ({ history }: HistoryButtonProps) => {
           aria-label="Consulter l'historique"
           title="Consulter l'historique"
         >
-          <History />
+          <History strokeWidth={2.5} />
         </Button>
       </DialogTrigger>
       <DialogContent>
