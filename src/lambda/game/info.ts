@@ -16,8 +16,10 @@ export const handler = async (
     const game = await getGame({ userId, storyId });
     const gameInfo: GameInfo = {
       questionsLeft: game.maxQuestions - game.currentQuestion,
+      answersLeft: game.maxAnswerAttempts - game.currentAnswerAttempt,
       excerpt: game.story.excerpt,
       history: game.history,
+      status: game.status,
     };
     return {
       statusCode: 200,

@@ -60,7 +60,15 @@ export const handler = async (
   if (game.currentQuestion >= game.maxQuestions) {
     return {
       statusCode: 400,
-      body: JSON.stringify({ error: "Game is over" }),
+      body: JSON.stringify({ error: "MAX_QUESTIONS reached" }),
+    };
+  }
+
+  // Early return if answer attempts are over
+  if (game.currentAnswerAttempt >= game.maxAnswerAttempts) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ error: "MAX_ANSWER_ATTEMPTS reached" }),
     };
   }
 
@@ -92,9 +100,11 @@ export const handler = async (
         TableName: Resource.UserGames.name,
         Key: marshall({ userId, storyId }),
         UpdateExpression:
-          "ADD currentQuestion :inc SET history = list_append(history, :newEntry)",
+          "ADD currentQuestion :inc, currentAnswerAttempt :incAnswer SET history = list_append(history, :newEntry), updatedAt = :now",
         ExpressionAttributeValues: {
           ":inc": { N: "1" },
+          ":incAnswer": { N: "1" },
+          ":now": { S: now },
           ":newEntry": {
             L: [
               {

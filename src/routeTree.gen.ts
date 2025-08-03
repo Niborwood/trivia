@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameStartRouteImport } from './routes/game/start'
-import { Route as GameStoryIdQuestionRouteImport } from './routes/game/$storyId/question'
+import { Route as GameStoryIdPlayRouteImport } from './routes/game/$storyId/play'
 import { Route as GameStoryIdFinalRouteImport } from './routes/game/$storyId/final'
 
 const LoginRoute = LoginRouteImport.update({
@@ -30,9 +30,9 @@ const GameStartRoute = GameStartRouteImport.update({
   path: '/game/start',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameStoryIdQuestionRoute = GameStoryIdQuestionRouteImport.update({
-  id: '/game/$storyId/question',
-  path: '/game/$storyId/question',
+const GameStoryIdPlayRoute = GameStoryIdPlayRouteImport.update({
+  id: '/game/$storyId/play',
+  path: '/game/$storyId/play',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameStoryIdFinalRoute = GameStoryIdFinalRouteImport.update({
@@ -46,14 +46,14 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
   '/game/$storyId/final': typeof GameStoryIdFinalRoute
-  '/game/$storyId/question': typeof GameStoryIdQuestionRoute
+  '/game/$storyId/play': typeof GameStoryIdPlayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
   '/game/$storyId/final': typeof GameStoryIdFinalRoute
-  '/game/$storyId/question': typeof GameStoryIdQuestionRoute
+  '/game/$storyId/play': typeof GameStoryIdPlayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,7 +61,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/game/start': typeof GameStartRoute
   '/game/$storyId/final': typeof GameStoryIdFinalRoute
-  '/game/$storyId/question': typeof GameStoryIdQuestionRoute
+  '/game/$storyId/play': typeof GameStoryIdPlayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -70,21 +70,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/game/start'
     | '/game/$storyId/final'
-    | '/game/$storyId/question'
+    | '/game/$storyId/play'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/game/start'
     | '/game/$storyId/final'
-    | '/game/$storyId/question'
+    | '/game/$storyId/play'
   id:
     | '__root__'
     | '/'
     | '/login'
     | '/game/start'
     | '/game/$storyId/final'
-    | '/game/$storyId/question'
+    | '/game/$storyId/play'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,7 +92,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   GameStartRoute: typeof GameStartRoute
   GameStoryIdFinalRoute: typeof GameStoryIdFinalRoute
-  GameStoryIdQuestionRoute: typeof GameStoryIdQuestionRoute
+  GameStoryIdPlayRoute: typeof GameStoryIdPlayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -118,11 +118,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameStartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game/$storyId/question': {
-      id: '/game/$storyId/question'
-      path: '/game/$storyId/question'
-      fullPath: '/game/$storyId/question'
-      preLoaderRoute: typeof GameStoryIdQuestionRouteImport
+    '/game/$storyId/play': {
+      id: '/game/$storyId/play'
+      path: '/game/$storyId/play'
+      fullPath: '/game/$storyId/play'
+      preLoaderRoute: typeof GameStoryIdPlayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game/$storyId/final': {
@@ -140,7 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   GameStartRoute: GameStartRoute,
   GameStoryIdFinalRoute: GameStoryIdFinalRoute,
-  GameStoryIdQuestionRoute: GameStoryIdQuestionRoute,
+  GameStoryIdPlayRoute: GameStoryIdPlayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

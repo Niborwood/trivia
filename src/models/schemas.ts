@@ -1,6 +1,7 @@
 import z from "zod";
 
 export const storySchema = z.object({
+  storyId: z.string(),
   fullStory: z.string(),
   excerpt: z.string(),
 });
@@ -10,6 +11,8 @@ export const gameSchema = z.object({
   storyId: z.string().min(1),
   maxQuestions: z.number(),
   currentQuestion: z.number(),
+  maxAnswerAttempts: z.number(),
+  currentAnswerAttempt: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
   status: z.enum(["pending", "won", "lost"]),
@@ -39,12 +42,15 @@ export const gameQuestionResponseSchema = z.object({
 
 export const gameAnswerResponseSchema = z.object({
   evaluation: z.number(),
+  answersLeft: z.number(),
 });
 
 export const gameInfoSchema = z.object({
   questionsLeft: z.number(),
-  excerpt: z.string(),
+  answersLeft: z.number(),
+  excerpt: storySchema.shape.excerpt,
   history: z.array(gameHistorySchema),
+  status: gameSchema.shape.status,
 });
 
 export type Game = z.infer<typeof gameSchema>;

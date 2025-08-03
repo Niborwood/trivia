@@ -7,8 +7,7 @@ import type { APIGatewayProxyEventV2WithJWTAuthorizer } from "aws-lambda";
 import { dynamoClient, getStory, getUserData } from "src/lambda/utils/dynamo";
 import { Resource } from "sst/resource";
 import z from "zod";
-
-const MAX_QUESTIONS = 20;
+import { MAX_ANSWER_ATTEMPTS, MAX_QUESTIONS } from "@/lib/constants";
 
 const eventBodySchema = z.object({
   storyId: z.string(),
@@ -29,11 +28,14 @@ export const handler = async (
         userId,
         storyId,
         maxQuestions: MAX_QUESTIONS,
+        maxAnswerAttempts: MAX_ANSWER_ATTEMPTS,
+        currentAnswerAttempt: 0,
         currentQuestion: 0,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         status: "pending",
         story: {
+          storyId,
           excerpt: chosenStory.excerpt,
           fullStory: chosenStory.fullStory,
         },

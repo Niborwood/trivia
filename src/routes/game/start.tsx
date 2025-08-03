@@ -47,7 +47,7 @@ function RouteComponent() {
 
     const data = await response.json();
 
-    navigate({ to: `/game/${data.storyId}/question` });
+    navigate({ to: `/game/${data.storyId}/play` });
   };
 
   if (isLoading) return <div>Loading stories...</div>;

@@ -19,7 +19,7 @@ import type {
 } from "@/models/schemas";
 import { wait } from "@/utils";
 
-export const Route = createFileRoute("/game/$storyId/question")({
+export const Route = createFileRoute("/game/$storyId/play")({
   component: RouteComponent,
 });
 
@@ -27,21 +27,22 @@ function RouteComponent() {
   const { storyId } = Route.useParams();
   const navigate = useNavigate();
   const [inputMode, setInputMode] = useState<"transcribe" | "text">("text");
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [questionResponse, setQuestionResponse] = useState<string | null>(null);
   const [isDisplayingAnswer, setIsDisplayingAnswer] = useState(false);
   const [isAnswerMode, setIsAnswerMode] = useState(false);
 
+  // AUTO NAVIGATION ON QUESTION RESPONSE DISPLAY
   useEffect(() => {
     const runEffect = async () => {
-      if (!answer) return;
+      if (!questionResponse) return;
 
       await wait(3000);
       setIsDisplayingAnswer(false);
-      setAnswer(null);
+      setQuestionResponse(null);
     };
 
     runEffect();
-  }, [answer]);
+  }, [questionResponse]);
 
   // QUERIES
   const infoQuery = useQuery({
@@ -52,7 +53,21 @@ function RouteComponent() {
           Authorization: `${localStorage.getItem("accessToken")}`,
         },
       }).then(async (res) => {
-        return (await res.json()) as Promise<GameInfo>;
+        if (!res.ok) {
+          throw new Error(res.statusText);
+        }
+        const data = (await res.json()) as GameInfo;
+
+        // Auto-navigation on game end if status is not pending
+        if (data.status !== "pending") {
+          return navigate({
+            to: "/game/$storyId/final",
+            params: { storyId },
+            replace: true,
+          });
+        }
+
+        return data;
       }),
     refetchOnWindowFocus: false,
   });
@@ -80,7 +95,7 @@ function RouteComponent() {
     onSuccess: async (data) => {
       await wait(1000);
 
-      setAnswer(data.message);
+      setQuestionResponse(data.message);
       setIsDisplayingAnswer(true);
     },
     onError: (error) => {
@@ -146,7 +161,7 @@ function RouteComponent() {
 
     // Question response is displayed
     if (isSuccess && isDisplayingAnswer) {
-      return <QuestionResponsePart answer={answer} />;
+      return <QuestionResponsePart answer={questionResponse} />;
     }
 
     // Transcribe mode - User Input
@@ -173,7 +188,7 @@ function RouteComponent() {
     isSuccess,
     isDisplayingAnswer,
     inputMode,
-    answer,
+    questionResponse,
     askQuestion,
     answerMutation.mutateAsync,
     isAnswerMode,
@@ -200,6 +215,12 @@ function RouteComponent() {
     );
   }
 
+  // DERIVED DATA
+  const answersLeft =
+    answerMutation.data?.answersLeft ?? infoQuery.data?.answersLeft ?? 0;
+  const questionsLeft =
+    questionData?.questionsLeft ?? infoQuery.data?.questionsLeft ?? 0;
+
   // GAME STATE
   return (
     <section>
@@ -207,11 +228,10 @@ function RouteComponent() {
         {/* LEFT: QUESTIONS + ANSWERNB */}
         <div className="flex gap-2">
           <Badge variant="secondary" className="text-xl font-bold">
-            {questionData?.questionsLeft ?? infoQuery.data?.questionsLeft}{" "}
-            <span className="text-sm">❤️</span>
+            {questionsLeft} <span className="text-sm">❤️</span>
           </Badge>
           <Badge variant="secondary" className="text-xl font-bold">
-            2<span className="text-sm">🔍</span>
+            {answersLeft} <span className="text-sm">🔍</span>
           </Badge>
         </div>
 
@@ -252,6 +272,11 @@ function RouteComponent() {
       {failureReason && (
         <div className="bg-red-500 p-4 rounded-md text- mt-4">
           {failureReason?.message ?? answerMutation.failureReason?.message}
+        </div>
+      )}
+      {infoQuery.failureReason && (
+        <div className="bg-red-500 p-4 rounded-md text- mt-4">
+          {infoQuery.failureReason?.message}
         </div>
       )}
     </section>
