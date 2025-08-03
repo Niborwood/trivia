@@ -34,6 +34,7 @@
     "react-dom": "^19.0.0",
     "rollup-plugin-polyfill-node": "^0.13.0",
     "sst": "3.17.10",
+    "swiper": "^11.2.10",
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.11",
     "vite-plugin-node-polyfills": "^0.24.0",

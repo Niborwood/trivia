@@ -15,6 +15,7 @@ function RouteComponent() {
   const navigate = useNavigate();
   const completedQuery = useQuery({
     queryKey: ["game", storyId, "completed"],
+    refetchOnWindowFocus: false,
     queryFn: () =>
       fetch(`${import.meta.env.VITE_API_URL}/game/${storyId}/completed`, {
         headers: {

@@ -15,9 +15,10 @@ function Index() {
         <br />
         <span className="text-red-500">{MAX_QUESTIONS}</span> questions.
       </h3>
-      <Button className="w-full flex gap-2 items-center justify-center text-xl">
+
+      <Button className="w-full flex gap-2 items-center justify-center text-xl hover:-rotate-1 transition-all duration-300">
         <Play strokeWidth={2.5} />
-        <Link to="/game/start">Jouer</Link>
+        <Link to="/game/start">Commencer</Link>
       </Button>
     </div>
   );

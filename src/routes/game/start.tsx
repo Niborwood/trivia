@@ -1,15 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import type { Story } from "@/models/schemas";
 
 export const Route = createFileRoute("/game/start")({
   component: RouteComponent,
 });
 
+import "swiper/css";
+import "swiper/css/navigation";
+import { ArrowLeft, ArrowRight, Loader2, Play } from "lucide-react";
+import { useRef } from "react";
+import { EffectCards } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
 function RouteComponent() {
   const navigate = useNavigate();
-  const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
+  const swiperRef = useRef<typeof Swiper | null>(null);
+
+  // FETCH STORIES
   const {
     data: stories,
     isLoading,
@@ -28,60 +38,95 @@ function RouteComponent() {
     refetchOnWindowFocus: false,
   });
 
-  const handleStartGame = async () => {
-    if (!selectedStoryId) return;
+  // START MUTATION
+  const startGameMutation = useMutation({
+    mutationFn: async (storyId: string) => {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/game/start`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${localStorage.getItem("accessToken")}`,
+          },
+          body: JSON.stringify({ storyId }),
+        },
+      );
 
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/game/start`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `${localStorage.getItem("accessToken")}`,
-      },
-      body: JSON.stringify({ storyId: selectedStoryId }),
-    });
+      if (!response.ok) {
+        console.error("Error starting game", response);
+        return;
+      }
 
-    if (!response.ok) {
-      console.error("Error starting game", response);
-      return;
-    }
+      const data = await response.json();
 
-    const data = await response.json();
-
-    navigate({ to: `/game/${data.storyId}/play` });
-  };
+      navigate({ to: `/game/${data.storyId}/play` });
+      return data;
+    },
+  });
 
   if (isLoading) return <div>Loading stories...</div>;
   if (isError) return <div>Error loading stories</div>;
 
   return (
-    <div>
-      Règles :
-      <ul>
-        <li>Vous devez répondre à la question</li>
-        <li>Selected: {selectedStoryId}</li>
-      </ul>
-      <div className="grid gap-2">
-        {stories?.map((story) => (
-          <button
-            key={story.storyId}
-            value={story.storyId}
-            onClick={() => setSelectedStoryId(story.storyId)}
-            type="button"
-            className="bg-white text-black p-2 rounded-md"
-          >
-            <div className="border-3 rounded-md border-black p-2">
-              {story.excerpt}
-            </div>
-          </button>
-        ))}
-      </div>
-      <button
-        className="bg-blue-500 text-white p-2 rounded-md"
-        onClick={handleStartGame}
-        type="button"
+    <section className="grid place-items-center">
+      <Swiper
+        spaceBetween={20}
+        slidesPerView={1}
+        className="w-full mt-16"
+        effect={"cards"}
+        grabCursor={true}
+        modules={[EffectCards]}
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
+        }}
       >
-        {isLoading ? "Creating your game..." : "Start"}
-      </button>
-    </div>
+        {stories?.map((story) => (
+          <SwiperSlide key={story.storyId} className="shadow-md">
+            <Card
+              key={story.storyId}
+              className="flex flex-col justify-between h-[300px] cursor-grab"
+              noShadow={true}
+            >
+              <p className="font-bold text-lg text-center">{story.excerpt}</p>
+              <Button
+                onClick={() => startGameMutation.mutate(story.storyId)}
+                type="button"
+                variant="dark"
+                className="w-full flex gap-2 items-center justify-center text-lg"
+              >
+                {startGameMutation.isPending ? (
+                  <>
+                    <Loader2 className="animate-spin" /> Création du jeu...
+                  </>
+                ) : (
+                  <>
+                    <Play strokeWidth={2.5} /> Commencer
+                  </>
+                )}
+              </Button>
+            </Card>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+      <div className="flex gap-8 mt-8">
+        <Button
+          className="-rotate-6"
+          aria-label="Choisir une autre histoire"
+          title="Choisir une autre histoire"
+          onClick={() => swiperRef.current?.slidePrev()}
+        >
+          <ArrowLeft strokeWidth={2.5} className="size-10 rotate-6" />
+        </Button>
+        <Button
+          className="rotate-6"
+          aria-label="Choisir une autre histoire"
+          title="Choisir une autre histoire"
+          onClick={() => swiperRef.current?.slideNext()}
+        >
+          <ArrowRight strokeWidth={2.5} className="size-10 rotate-6" />
+        </Button>
+      </div>
+    </section>
   );
 }
