@@ -119,7 +119,7 @@ export default $config({
       },
     });
 
-    // POST /game/question
+    // POST /game/$storyId/question
     const gameQuestionLambda = new sst.aws.Function("GameQuestion", {
       handler: "src/lambda/game/question.handler",
       link: [userGamesTable],
@@ -138,7 +138,7 @@ export default $config({
       },
     });
 
-    // POST /game/answer
+    // POST /game/$storyId/answer
     const gameAnswerLambda = new sst.aws.Function("GameAnswer", {
       handler: "src/lambda/game/answer.handler",
       link: [userGamesTable],
@@ -150,6 +150,19 @@ export default $config({
       ],
     });
     api.route("POST /game/{storyId}/answer", gameAnswerLambda.arn, {
+      auth: {
+        jwt: {
+          authorizer: authorizer.id,
+        },
+      },
+    });
+
+    // GET /game/$storyId/completed
+    const gameCompletedLambda = new sst.aws.Function("GameCompleted", {
+      handler: "src/lambda/game/completed.handler",
+      link: [userGamesTable],
+    });
+    api.route("GET /game/{storyId}/completed", gameCompletedLambda.arn, {
       auth: {
         jwt: {
           authorizer: authorizer.id,

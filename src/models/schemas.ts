@@ -53,9 +53,24 @@ export const gameInfoSchema = z.object({
   status: gameSchema.shape.status,
 });
 
+export const gameCompletedSchema = z.object({
+  status: z.enum(["won", "lost"]),
+  history: z.array(gameHistorySchema),
+  story: storySchema,
+  questionsAttempted: z.number(),
+  answersAttempted: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const eventPathParametersSchema = z.object({
+  storyId: z.string(),
+});
+
 export type Game = z.infer<typeof gameSchema>;
 export type Story = z.infer<typeof storySchema>;
 export type GameInfo = z.infer<typeof gameInfoSchema>;
 export type GameHistory = z.infer<typeof gameHistorySchema>;
 export type GameQuestionResponse = z.infer<typeof gameQuestionResponseSchema>;
 export type GameAnswerResponse = z.infer<typeof gameAnswerResponseSchema>;
+export type GameCompleted = z.infer<typeof gameCompletedSchema>;

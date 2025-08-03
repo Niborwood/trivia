@@ -60,11 +60,12 @@ export const handler = async (
   // Update game state
   const updateExpression =
     newStatus !== game.status
-      ? "SET currentAnswerAttempt = :inc, #s = :status"
-      : "SET currentAnswerAttempt = :inc";
+      ? "SET currentAnswerAttempt = :inc, #s = :status, updatedAt = :now"
+      : "SET currentAnswerAttempt = :inc, updatedAt = :now";
 
   const expressionAttributeValues: Record<string, AttributeValue> = {
     ":inc": { N: newCurrentAnswerAttempt.toString() },
+    ":now": { S: new Date().toISOString() },
   };
 
   const expressionAttributeNames: Record<string, string> = {};

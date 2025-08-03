@@ -5,7 +5,10 @@ import { getBedrockResponse } from "src/lambda/utils/bedrock";
 import { dynamoClient, getGame, getUserData } from "src/lambda/utils/dynamo";
 import { Resource } from "sst/resource";
 import z from "zod";
-import { gameQuestionResponseSchema } from "@/models/schemas";
+import {
+  eventPathParametersSchema,
+  gameQuestionResponseSchema,
+} from "@/models/schemas";
 import { getQuestionPrompt } from "../utils/prompt";
 
 const eventBodySchema = z.object({
@@ -13,10 +16,6 @@ const eventBodySchema = z.object({
     .string()
     .min(3, "La question doit contenir au moins 3 caractères")
     .max(1000, "La question ne doit pas dépasser 1000 caractères"),
-});
-
-const eventPathParametersSchema = z.object({
-  storyId: z.string(),
 });
 
 const TEST_MODE = true;

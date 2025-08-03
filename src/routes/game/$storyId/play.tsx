@@ -61,7 +61,7 @@ function RouteComponent() {
         // Auto-navigation on game end if status is not pending
         if (data.status !== "pending") {
           return navigate({
-            to: "/game/$storyId/final",
+            to: "/game/$storyId/completed",
             params: { storyId },
             replace: true,
           });
@@ -120,7 +120,7 @@ function RouteComponent() {
     onSuccess: async ({ evaluation }) => {
       if (evaluation >= 72) {
         return navigate({
-          to: "/game/$storyId/final",
+          to: "/game/$storyId/completed",
           params: { storyId },
           replace: true,
         });

@@ -13,6 +13,10 @@ declare module "sst" {
       "name": string
       "type": "sst.aws.Function"
     }
+    "GameCompleted": {
+      "name": string
+      "type": "sst.aws.Function"
+    }
     "GameInfo": {
       "name": string
       "type": "sst.aws.Function"
