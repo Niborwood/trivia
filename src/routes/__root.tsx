@@ -15,11 +15,11 @@ const RootComponent = () => {
       <div className="bg-black grid place-items-center h-screen text-white p-4">
         <Link
           to="/"
-          className="absolute top-2 right-0 z-10 text-3xl font-extrabold uppercase"
+          className="absolute top-2 lg:right-0 z-10 text-3xl font-extrabold uppercase inline-flex lg:block mx-auto"
         >
-          <span className="text-white relative right-0">Noir</span>
-          <span className="text-red-500 flex flex-col leading-none rotate-90 translate-y-3 translate-x-9">
-            Stories
+          <span className="text-white relative right-0">Triv</span>
+          <span className="text-red-500 flex flex-col lg:leading-none lg:rotate-90 lg:translate-y-3 lg:translate-x-9">
+            IA
           </span>
         </Link>
         <Outlet />

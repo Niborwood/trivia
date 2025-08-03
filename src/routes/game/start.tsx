@@ -14,10 +14,16 @@ import { EffectCards } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useCognito } from "@/hooks/useCognito";
 
 function RouteComponent() {
   const navigate = useNavigate();
   const swiperRef = useRef<typeof Swiper | null>(null);
+  const { user } = useCognito();
+
+  if (!user) {
+    navigate({ to: "/login" });
+  }
 
   // FETCH STORIES
   const {

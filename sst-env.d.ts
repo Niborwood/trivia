@@ -45,6 +45,10 @@ declare module "sst" {
       "name": string
       "type": "sst.aws.Function"
     }
+    "UserCreate": {
+      "name": string
+      "type": "sst.aws.Function"
+    }
     "UserGames": {
       "name": string
       "type": "sst.aws.Dynamo"

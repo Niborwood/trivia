@@ -1,30 +1,74 @@
-import { useCognito } from '../hooks/useCognito';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { useCognito } from "../hooks/useCognito";
 
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute("/login")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-
-  const { signUp } = useCognito();
+  const { signUp, confirmOTP, isWaitingForOTP, user, isLoading } = useCognito();
+  const [username, setUsername] = useState<string>("");
+  const [otp, setOtp] = useState<string>("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
-    const username = formData.get('username') as string;
-    const password = formData.get('password') as string;
-    await signUp({ username, password, type: "signUp" });
+    const formUsername = formData.get("username") as string;
+    setUsername(formUsername);
+    await signUp({ username: formUsername });
+  };
 
-    navigate({ to: '/' });
-  }
+  const handleConfirmOTP = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const confirmed = await confirmOTP({ username, otp });
+    if (confirmed) navigate({ to: "/" });
+  };
 
-  return <div>
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <input type="text" name="username" className="border border-gray-300 rounded-md p-2" />
-      <input type="password" name="password" className="border border-gray-300 rounded-md p-2" />
-      <button type="submit" className="bg-blue-500 text-white rounded-md p-2">Login</button>
-    </form>
-  </div>
+  if (user) navigate({ to: "/" });
+
+  return (
+    <div>
+      {isWaitingForOTP ? (
+        <form onSubmit={handleConfirmOTP} className="flex flex-col gap-2">
+          <InputOTP
+            maxLength={8}
+            onChange={(value) => setOtp(value)}
+            value={otp}
+          >
+            <InputOTPGroup>
+              <InputOTPSlot index={0} />
+              <InputOTPSlot index={1} />
+              <InputOTPSlot index={2} />
+              <InputOTPSlot index={3} />
+            </InputOTPGroup>
+            <InputOTPGroup>
+              <InputOTPSlot index={4} />
+              <InputOTPSlot index={5} />
+              <InputOTPSlot index={6} />
+              <InputOTPSlot index={7} />
+            </InputOTPGroup>
+          </InputOTP>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? "Connexion..." : "Valider"}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+          <Input type="text" name="username" placeholder="Email" />
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? "Création..." : "Valider"}
+          </Button>
+        </form>
+      )}
+    </div>
+  );
 }

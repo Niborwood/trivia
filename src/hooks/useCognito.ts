@@ -1,9 +1,8 @@
 import {
+  type AuthenticationResultType,
   AuthFlowType,
-  ChallengeNameType,
   CognitoIdentityProviderClient,
   InitiateAuthCommand,
-  type AuthenticationResultType,
   RespondToAuthChallengeCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 import { jwtDecode } from "jwt-decode";
@@ -32,20 +31,27 @@ export const useCognito = () => {
       ? jwtDecode(localStorage.getItem("accessToken") ?? "")
       : null,
   );
-  const isAuthenticated = !!user;
+
+  const [session, setSession] = useState<string | null>(
+    sessionStorage.getItem("session") ?? null,
+  );
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isWaitingForOTP = !!session;
 
   const initiateAuth = async (
     params:
       | {
           type: "signUp";
           username: string;
-          password: string;
         }
       | {
           type: "refreshToken";
           refreshToken: string;
         },
   ) => {
+    setIsLoading(true);
     let command: InitiateAuthCommand;
 
     if (params.type === "refreshToken" && params.refreshToken !== "") {
@@ -60,10 +66,9 @@ export const useCognito = () => {
 
     if (params.type === "signUp") {
       command = new InitiateAuthCommand({
-        AuthFlow: AuthFlowType.USER_PASSWORD_AUTH,
+        AuthFlow: AuthFlowType.USER_AUTH,
         AuthParameters: {
           USERNAME: params.username,
-          PASSWORD: params.password,
         },
         ClientId: import.meta.env.VITE_USER_POOL_CLIENT_ID,
       });
@@ -80,67 +85,70 @@ export const useCognito = () => {
       );
     }
 
+    setIsLoading(false);
     return response;
   };
 
-  const signUp = async ({
+  const confirmOTP = async ({
     username,
-    password,
-    type,
+    otp,
   }: {
     username: string;
-    password: string;
-    type: "signUp" | "refreshToken";
+    otp: string;
   }) => {
     try {
-      const authResponse = await initiateAuth({
-        username,
-        password,
-        type,
-        refreshToken: localStorage.getItem("refreshToken") || "",
+      setIsLoading(true);
+      if (!session) throw new Error("No session found");
+
+      const command = new RespondToAuthChallengeCommand({
+        ClientId: import.meta.env.VITE_USER_POOL_CLIENT_ID,
+        ChallengeName: "EMAIL_OTP",
+        Session: session,
+        ChallengeResponses: {
+          USERNAME: username,
+          EMAIL_OTP_CODE: otp,
+        },
       });
 
-      if (
-        authResponse.ChallengeName === ChallengeNameType.NEW_PASSWORD_REQUIRED
-      ) {
-        const command = new RespondToAuthChallengeCommand({
-          ClientId: import.meta.env.VITE_USER_POOL_CLIENT_ID,
-          ChallengeName: ChallengeNameType.NEW_PASSWORD_REQUIRED,
-          Session: authResponse.Session,
-          ChallengeResponses: {
-            NEW_PASSWORD: "todo-mdp",
-            USERNAME: "todo@email.com",
-          },
-        });
-
-        const challengeResponse = await client.send(command);
-
-        if (challengeResponse.AuthenticationResult) {
-          storeTokens(challengeResponse.AuthenticationResult);
-          setUser(
-            challengeResponse.AuthenticationResult?.AccessToken
-              ? jwtDecode(challengeResponse.AuthenticationResult?.IdToken ?? "")
-              : null,
-          );
-
-          return;
-        }
-
-        return true;
-      }
-
-      storeTokens(authResponse.AuthenticationResult ?? {});
-
+      const result = await client.send(command);
+      if (!result.AuthenticationResult)
+        throw new Error("Failed to confirm OTP");
+      storeTokens(result.AuthenticationResult);
       setUser(
-        authResponse.AuthenticationResult?.AccessToken
-          ? jwtDecode(authResponse.AuthenticationResult?.AccessToken)
+        result.AuthenticationResult?.AccessToken
+          ? jwtDecode(result.AuthenticationResult?.AccessToken)
           : null,
       );
+      setSession(null);
+    } catch (error) {
+      console.error("ERROR CONFIRM OTP", error);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const signUp = async ({ username }: { username: string }) => {
+    try {
+      setIsLoading(true);
+      await fetch(`${import.meta.env.VITE_API_URL}/user/create`, {
+        method: "POST",
+        body: JSON.stringify({ email: username }),
+      });
+
+      const authResponse = await initiateAuth({
+        type: "signUp",
+        username,
+      });
+
+      setSession(authResponse.Session ?? null);
 
       return true;
     } catch (error) {
       console.error("ERROR RS", error);
       return false;
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -160,15 +168,12 @@ export const useCognito = () => {
     });
   };
 
-  const signUpChallenge = async ({ newPassword }: { newPassword: string }) => {
-    console.log("newPassword", newPassword);
-  };
-
   return {
-    isAuthenticated,
     user,
-    signUpChallenge,
+    confirmOTP,
     checkForRefreshToken,
     signUp,
+    isWaitingForOTP,
+    isLoading,
   };
 };

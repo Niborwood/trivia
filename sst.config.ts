@@ -29,11 +29,19 @@ export default $config({
     // ---- Cognito
     const userPool = new sst.aws.CognitoUserPool("MyUserPool", {
       usernames: ["email"],
+      transform: {
+        userPool: {
+          autoVerifiedAttributes: ["email"],
+          signInPolicy: {
+            allowedFirstAuthFactors: ["EMAIL_OTP", "PASSWORD"],
+          },
+        },
+      },
     });
     const userPoolClient = userPool.addClient("Web", {
       transform: {
         client: {
-          explicitAuthFlows: ["USER_PASSWORD_AUTH"],
+          explicitAuthFlows: ["ALLOW_USER_AUTH"],
         },
       },
     });
@@ -169,6 +177,13 @@ export default $config({
         },
       },
     });
+
+    // POST /user/create
+    const userCreateLambda = new sst.aws.Function("UserCreate", {
+      handler: "src/lambda/user/create.handler",
+      link: [userPool],
+    });
+    api.route("POST /user/create", userCreateLambda.arn);
 
     // GET /user/$userId/games
     const userGamesLambda = new sst.aws.Function("UserGamesLambda", {
