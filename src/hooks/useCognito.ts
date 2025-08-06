@@ -5,14 +5,10 @@ import {
   InitiateAuthCommand,
   RespondToAuthChallengeCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
+import { useNavigate } from "@tanstack/react-router";
 import { jwtDecode } from "jwt-decode";
 import { useState } from "react";
-
-interface User {
-  sub: string;
-  username: string;
-  exp: number;
-}
+import type { User } from "@/models/schemas";
 
 const client = new CognitoIdentityProviderClient({
   region: import.meta.env.VITE_AWS_REGION,
@@ -26,6 +22,7 @@ const storeTokens = (tokens: AuthenticationResultType) => {
 };
 
 export const useCognito = () => {
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(
     localStorage.getItem("accessToken")
       ? jwtDecode(localStorage.getItem("accessToken") ?? "")
@@ -40,6 +37,7 @@ export const useCognito = () => {
 
   const isWaitingForOTP = !!session;
 
+  // TODO: split this
   const initiateAuth = async (
     params:
       | {
@@ -168,6 +166,12 @@ export const useCognito = () => {
     });
   };
 
+  const redirectIfNotAuthenticated = async () => {
+    if (!user) {
+      navigate({ to: "/login", replace: true });
+    }
+  };
+
   return {
     user,
     confirmOTP,
@@ -175,5 +179,6 @@ export const useCognito = () => {
     signUp,
     isWaitingForOTP,
     isLoading,
+    redirectIfNotAuthenticated,
   };
 };

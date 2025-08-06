@@ -74,3 +74,9 @@ export type GameHistory = z.infer<typeof gameHistorySchema>;
 export type GameQuestionResponse = z.infer<typeof gameQuestionResponseSchema>;
 export type GameAnswerResponse = z.infer<typeof gameAnswerResponseSchema>;
 export type GameCompleted = z.infer<typeof gameCompletedSchema>;
+
+export interface User {
+  sub: string;
+  username: string;
+  exp: number;
+}

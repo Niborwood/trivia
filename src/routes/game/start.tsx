@@ -14,16 +14,10 @@ import { EffectCards } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useCognito } from "@/hooks/useCognito";
 
 function RouteComponent() {
   const navigate = useNavigate();
   const swiperRef = useRef<typeof Swiper | null>(null);
-  const { user } = useCognito();
-
-  if (!user) {
-    navigate({ to: "/login" });
-  }
 
   // FETCH STORIES
   const {
@@ -38,10 +32,14 @@ function RouteComponent() {
           Authorization: `${localStorage.getItem("accessToken")}`,
         },
       });
+
+      if (!response.ok) {
+        throw new Error("Error fetching stories");
+      }
+
       const data = await response.json();
       return data as Story[];
     },
-    refetchOnWindowFocus: false,
   });
 
   // START MUTATION

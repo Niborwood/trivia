@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+
 import type { GameCompleted } from "@/models/schemas";
 
 export const Route = createFileRoute("/game/$storyId/completed")({
@@ -13,9 +14,9 @@ export const Route = createFileRoute("/game/$storyId/completed")({
 function RouteComponent() {
   const { storyId } = Route.useParams();
   const navigate = useNavigate();
+
   const completedQuery = useQuery({
     queryKey: ["game", storyId, "completed"],
-    refetchOnWindowFocus: false,
     queryFn: () =>
       fetch(`${import.meta.env.VITE_API_URL}/game/${storyId}/completed`, {
         headers: {

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +10,23 @@ import {
 import { useCognito } from "../hooks/useCognito";
 
 export const Route = createFileRoute("/login")({
+  beforeLoad: async () => {
+    const accessToken = localStorage.getItem("accessToken");
+    if (accessToken) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: RouteComponent,
+  validateSearch: (search) => {
+    return {
+      redirect: search.redirect as string,
+    };
+  },
 });
 
 function RouteComponent() {
-  const { signUp, confirmOTP, isWaitingForOTP, user, isLoading } = useCognito();
+  const { signUp, confirmOTP, isWaitingForOTP, isLoading } = useCognito();
+  const { redirect } = Route.useSearch();
   const [username, setUsername] = useState<string>("");
   const [otp, setOtp] = useState<string>("");
   const navigate = useNavigate();
@@ -30,10 +42,8 @@ function RouteComponent() {
   const handleConfirmOTP = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const confirmed = await confirmOTP({ username, otp });
-    if (confirmed) navigate({ to: "/" });
+    if (confirmed) navigate({ to: redirect || "/" });
   };
-
-  if (user) navigate({ to: "/" });
 
   return (
     <div>

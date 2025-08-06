@@ -12,6 +12,7 @@ import { AnswerPart } from "@/components/game/parts/answerPart";
 import { QuestionResponsePart } from "@/components/game/parts/questionResponsePart";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+
 import type {
   GameAnswerResponse,
   GameInfo,
@@ -69,7 +70,6 @@ function RouteComponent() {
 
         return data;
       }),
-    refetchOnWindowFocus: false,
   });
 
   const {

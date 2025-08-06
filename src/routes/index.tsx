@@ -11,7 +11,7 @@ function Index() {
   return (
     <div className="p-2 grid place-items-center space-y-8">
       <h3 className="text-4xl font-bold text-center">
-        Une <span className="text-red-500">anecdote</span>.
+        Une <span className="text-red-500">anecdote</span>,
         <br />
         <span className="text-red-500">{MAX_QUESTIONS}</span> questions.
       </h3>
