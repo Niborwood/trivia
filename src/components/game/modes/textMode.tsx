@@ -30,7 +30,7 @@ export const TextMode = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col justify-between h-full animate-in fade-in-0 duration-1000"
+      className="flex flex-col justify-between h-full animate-in fade-in-0 duration-1000 flex-1 mt-4"
     >
       <div className="flex gap-2 items-start">
         <Terminal className="mt-1 animate-pulse" strokeWidth={2.5} />
@@ -56,9 +56,9 @@ export const TextMode = ({
           )}
         >
           {isAnswerMode ? (
-            <Send strokeWidth={2.5} />
+            <Send strokeWidth={2.5} className="size-8" />
           ) : (
-            <MessageCircleQuestionMark strokeWidth={2.5} />
+            <MessageCircleQuestionMark strokeWidth={2.5} className="size-8" />
           )}
         </Button>
       </div>

@@ -18,12 +18,10 @@ const eventBodySchema = z.object({
     .max(1000, "La question ne doit pas dépasser 1000 caractères"),
 });
 
-const TEST_MODE = true;
-
 export const handler = async (
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ) => {
-  if (TEST_MODE) {
+  if (Resource.App.stage !== "production") {
     return {
       statusCode: 200,
       body: JSON.stringify({

@@ -27,7 +27,9 @@ export const Route = createFileRoute("/game/$storyId/play")({
 function RouteComponent() {
   const { storyId } = Route.useParams();
   const navigate = useNavigate();
-  const [inputMode, setInputMode] = useState<"transcribe" | "text">("text");
+  const [inputMode, setInputMode] = useState<"transcribe" | "text">(
+    "transcribe",
+  );
   const [questionResponse, setQuestionResponse] = useState<string | null>(null);
   const [isDisplayingAnswer, setIsDisplayingAnswer] = useState(false);
   const [isAnswerMode, setIsAnswerMode] = useState(false);
@@ -136,7 +138,7 @@ function RouteComponent() {
     // Question / Answer mutation is pending
     if (isPending || answerMutation.isPending) {
       return (
-        <div className="grid place-items-center h-full">
+        <div className="grid place-items-center flex-1">
           <Brain className="animate-ping w-16 h-16" strokeWidth={2.5} />
         </div>
       );
@@ -227,10 +229,18 @@ function RouteComponent() {
       <div className="flex justify-between mb-4 items-end">
         {/* LEFT: QUESTIONS + ANSWERNB */}
         <div className="flex gap-2">
-          <Badge variant="secondary" className="text-xl font-bold">
+          <Badge
+            variant="secondary"
+            className="text-xl font-bold"
+            title={`${questionsLeft} questions restantes`}
+          >
             {questionsLeft} <span className="text-sm">❤️</span>
           </Badge>
-          <Badge variant="secondary" className="text-xl font-bold">
+          <Badge
+            variant="secondary"
+            className="text-xl font-bold"
+            title={`${answersLeft} réponses restantes`}
+          >
             {answersLeft} <span className="text-sm">🔍</span>
           </Badge>
         </div>
@@ -253,10 +263,10 @@ function RouteComponent() {
       </div>
 
       {/* MAIN CARD */}
-      <Card className="flex flex-col gap-2 h-full justify-between">
+      <Card className="flex flex-col gap-2 h-full justify-between min-h-[400px] lg:min-h-[500px]">
         {/* TITLES */}
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold justify-between">
+          <h2 className="text-xl lg:text-2xl font-bold justify-between">
             {infoQuery.data?.excerpt}
           </h2>
           {isAnswerMode && !answerMutation.isSuccess && (
@@ -267,7 +277,7 @@ function RouteComponent() {
         </div>
 
         {/* CARD CONTENT */}
-        <div className="h-full mt-4">{getCardContent()}</div>
+        {getCardContent()}
       </Card>
       {failureReason && (
         <div className="bg-red-500 p-4 rounded-md text- mt-4">

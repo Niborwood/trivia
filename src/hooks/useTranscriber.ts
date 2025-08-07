@@ -4,7 +4,7 @@ import {
 } from "@aws-sdk/client-transcribe-streaming";
 import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-identity";
 import MicrophoneStream from "microphone-stream";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SAMPLE_RATE = 44100;
 const AUDIO_MAX_DURATION = 5000;
@@ -32,8 +32,10 @@ export const useTranscriber = ({
   const [transcript, setTranscript] = useState("");
   const [microphoneStream, setMicrophoneStream] =
     useState<MicrophoneStream | null>(null);
+  const autoStopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  console.log("--- RS TRANSCRIPT", transcript);
+  console.log("--- RS TRANSCRIPT MAIN", transcript);
 
   useEffect(() => {
     const runEffect = async () => {
@@ -68,6 +70,9 @@ export const useTranscriber = ({
     const idToken = localStorage.getItem("idToken");
     if (!idToken) return;
 
+    // Create abort controller for the transcription
+    abortControllerRef.current = new AbortController();
+
     const transcribeClient = new TranscribeStreamingClient({
       region: "eu-west-2",
       credentials: fromCognitoIdentityPool({
@@ -82,14 +87,20 @@ export const useTranscriber = ({
       }),
     });
 
-    // Set up timeout to stop transcribing after 5 seconds
-    const timeoutId = setTimeout(() => {
-      stopTranscribing();
-    }, AUDIO_MAX_DURATION);
-
     const intervalId = setInterval(() => {
       setDuration((prev) => prev - 100);
     }, 100);
+
+    // Set up auto-stop timeout
+    autoStopTimeoutRef.current = setTimeout(() => {
+      console.log("--- RS AUTO-STOPPING TRANSCRIBING after 5 seconds");
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      // Stop the microphone stream immediately
+      micStream.stop();
+      stopTranscribing();
+    }, AUDIO_MAX_DURATION);
 
     setIsTranscribing(true);
 
@@ -108,6 +119,11 @@ export const useTranscriber = ({
 
       if (response.TranscriptResultStream) {
         for await (const event of response.TranscriptResultStream) {
+          // Check if transcription was aborted
+          if (abortControllerRef.current?.signal.aborted) {
+            break;
+          }
+
           if (
             event.TranscriptEvent?.Transcript?.Results?.[0]?.Alternatives?.[0]
               ?.Transcript
@@ -119,20 +135,38 @@ export const useTranscriber = ({
           }
         }
       }
-    } catch (error) {
-      console.log("--- RS ERROR WHILE SENDING TRANSCRIPT", error);
+    } catch (error: any) {
+      if (error.name === "AbortError") {
+        console.log("--- RS TRANSCRIPTION ABORTED");
+      } else {
+        console.log("--- RS ERROR WHILE SENDING TRANSCRIPT", error);
+      }
       stopTranscribing();
     } finally {
-      // Clear the timeout if the transcription ends naturally
-      clearTimeout(timeoutId);
+      // Clear the interval if the transcription ends naturally
       clearInterval(intervalId);
     }
   };
 
   const stopTranscribing = async () => {
     console.log("--- RS STOPPING TRANSCRIBING");
+
+    // Clear the auto-stop timeout if it exists
+    if (autoStopTimeoutRef.current) {
+      clearTimeout(autoStopTimeoutRef.current);
+      autoStopTimeoutRef.current = null;
+    }
+
+    // Abort the transcription if it's running
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+
     setDuration(AUDIO_MAX_DURATION);
     setIsTranscribing(false);
+
+    console.log("--- RS TRANSCRIPT", transcript);
 
     // Callback with the transcript to process final sentence
     if (transcript) {
@@ -145,6 +179,15 @@ export const useTranscriber = ({
 
     setIsProcessing(false);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (autoStopTimeoutRef.current) {
+        clearTimeout(autoStopTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return {
     isTranscribing,

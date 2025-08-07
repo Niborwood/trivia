@@ -1,3 +1,7 @@
+import { Mic } from "lucide-react";
+import { useMemo } from "react";
+import { twMerge } from "tailwind-merge";
+import { Button } from "@/components/ui/button";
 import { useTranscriber } from "@/hooks/useTranscriber";
 import type { GameQuestionResponse } from "@/models/schemas";
 
@@ -8,38 +12,58 @@ interface TranscribeProps {
 export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
   const {
     transcript,
-    isProcessing,
     startTranscribing,
     stopTranscribing,
-    duration,
     isTranscribing,
+    isProcessing,
+    duration,
   } = useTranscriber({ callback: askQuestion });
 
+  const toggleTranscribing = () => {
+    if (isTranscribing) {
+      stopTranscribing();
+    }
+
+    if (!isTranscribing && !isProcessing) {
+      startTranscribing();
+    }
+  };
+
+  // Calculate progress percentage (0 to 1)
+  const progressWidth = useMemo(
+    () => `${(duration / 5000) * 100}%`,
+    [duration],
+  );
+
   return (
-    <div className="flex flex-col items-center justify-center gap-4">
-      <div className="flex items-center justify-center gap-2">
-        <button
-          onClick={async () => await startTranscribing()}
-          type="button"
-          className="bg-blue-500 text-white p-2 rounded-md disabled:opacity-50"
-          disabled={isProcessing}
-        >
-          {isTranscribing ? "Recording..." : "Start"}
-        </button>
-        <button
-          onClick={stopTranscribing}
-          type="button"
-          className="bg-red-500 text-white p-2 rounded-md disabled:opacity-50"
-          disabled={isProcessing && !isTranscribing}
-        >
-          Stop
-        </button>
-      </div>
-      <div>
-        <p>{transcript}</p>
-        <p>{duration}</p>
-      </div>
-      <div className="flex flex-col items-center justify-center gap-2"></div>
+    <div className="flex flex-col items-center justify-center gap-4 h-full">
+      <p>{transcript}</p>
+      <Button
+        rounded
+        className={twMerge(
+          "bg-black text-white flex gap-2 transition-colors duration-300",
+          isTranscribing && "bg-red-500 animate-pulse",
+        )}
+        onClick={toggleTranscribing}
+      >
+        <Mic strokeWidth={2.5} className="size-10" />
+      </Button>
+
+      {/* Duration progress line */}
+      {duration > 0 && (
+        <div className="w-32 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-black transition-all duration-300 ease-linear"
+            style={{
+              width: progressWidth,
+              margin: "0 auto",
+              borderRadius: "0.75rem",
+            }}
+          />
+        </div>
+      )}
+
+      <div className="flex flex-col items-center justify-center gap-2" />
     </div>
   );
 };

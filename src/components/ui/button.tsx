@@ -22,8 +22,8 @@ export const Button = ({
   return (
     <button
       className={twMerge(
-        "p-2 cursor-pointer",
-        rounded ? "rounded-full" : "rounded-md",
+        "p-2 cursor-pointer transition-all duration-300",
+        rounded ? "rounded-full hover:rotate-6" : "rounded-md hover:-rotate-1",
         variantClass,
         className,
       )}
