@@ -21,7 +21,9 @@ const eventBodySchema = z.object({
 export const handler = async (
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ) => {
-  if (Resource.App.stage !== "production") {
+  const isTestMode = Resource.App.stage !== "production";
+
+  if (isTestMode) {
     return {
       statusCode: 200,
       body: JSON.stringify({
@@ -45,14 +47,6 @@ export const handler = async (
 
   const game = await getGame({ userId, storyId });
 
-  // Early return if game not found
-  if (!game) {
-    return {
-      statusCode: 404,
-      body: JSON.stringify({ error: "Game not found" }),
-    };
-  }
-
   // Early return if game is over
   if (game.currentQuestion >= game.maxQuestions) {
     return {
@@ -69,6 +63,7 @@ export const handler = async (
     };
   }
 
+  // Create history string for prompt
   const history = game.history
     .map((item) => {
       const question = item.question;
@@ -77,6 +72,7 @@ export const handler = async (
     })
     .join("\n");
 
+  // Get prompt
   const prompt = getQuestionPrompt({
     question,
     context: game.story.fullStory,
@@ -84,9 +80,10 @@ export const handler = async (
   });
 
   try {
+    // Get response from Bedrock
     const bedrockResponse = await getBedrockResponse({
       prompt,
-      testMode: true,
+      testMode: isTestMode,
     });
 
     const now = new Date().toISOString();
@@ -97,10 +94,9 @@ export const handler = async (
         TableName: Resource.UserGames.name,
         Key: marshall({ userId, storyId }),
         UpdateExpression:
-          "ADD currentQuestion :inc, currentAnswerAttempt :incAnswer SET history = list_append(history, :newEntry), updatedAt = :now",
+          "ADD currentQuestion :inc SET history = list_append(history, :newEntry), updatedAt = :now",
         ExpressionAttributeValues: {
           ":inc": { N: "1" },
-          ":incAnswer": { N: "1" },
           ":now": { S: now },
           ":newEntry": {
             L: [
@@ -118,6 +114,7 @@ export const handler = async (
       }),
     );
 
+    // Build response
     const response = gameQuestionResponseSchema.parse({
       message: bedrockResponse,
       questionsLeft: game.maxQuestions - game.currentQuestion - 1,

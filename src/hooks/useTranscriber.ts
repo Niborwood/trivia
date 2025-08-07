@@ -5,6 +5,7 @@ import {
 import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-identity";
 import MicrophoneStream from "microphone-stream";
 import { useEffect, useRef, useState } from "react";
+import { wait } from "@/utils";
 
 const SAMPLE_RATE = 44100;
 const AUDIO_MAX_DURATION = 5000;
@@ -150,6 +151,8 @@ export const useTranscriber = ({
 
   const stopTranscribing = async () => {
     console.log("--- RS STOPPING TRANSCRIBING");
+    // Artificially wait 2 seconds to let the transcription finish
+    await wait(2000);
 
     // Clear the auto-stop timeout if it exists
     if (autoStopTimeoutRef.current) {
