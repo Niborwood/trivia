@@ -153,6 +153,7 @@ export const useTranscriber = ({
 
     // Artificially wait 2 seconds to let the transcription finish
     await wait(2000);
+    micStream?.stop();
 
     setIsStopping(false);
 
@@ -175,7 +176,6 @@ export const useTranscriber = ({
       await callback(transcriptRef.current);
     }
 
-    // micStream?.stop();
     microphoneStream?.stop();
 
     setMicrophoneStream(null);

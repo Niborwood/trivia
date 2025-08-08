@@ -168,7 +168,13 @@ function RouteComponent() {
 
     // Transcribe mode - User Input
     if (inputMode === "transcribe") {
-      return <TranscribeMode askQuestion={askQuestion} />;
+      return (
+        <TranscribeMode
+          isAnswerMode={isAnswerMode}
+          askQuestion={askQuestion}
+          askAnswer={answerMutation.mutateAsync}
+        />
+      );
     }
 
     // Text mode - User Input
@@ -270,7 +276,7 @@ function RouteComponent() {
             {infoQuery.data?.excerpt}
           </h2>
           {isAnswerMode && !answerMutation.isSuccess && (
-            <h3 className="text-4xl animate-in fade-in-0 duration-1000">
+            <h3 className="text-xl lg:text-4xl animate-in fade-in-0 duration-1000">
               ...mais alors, que s'est-il vraiment passé ?
             </h3>
           )}
@@ -279,16 +285,7 @@ function RouteComponent() {
         {/* CARD CONTENT */}
         {getCardContent()}
       </Card>
-      {failureReason && (
-        <div className="bg-red-500 p-4 rounded-md text- mt-4">
-          {failureReason?.message ?? answerMutation.failureReason?.message}
-        </div>
-      )}
-      {infoQuery.failureReason && (
-        <div className="bg-red-500 p-4 rounded-md text- mt-4">
-          {infoQuery.failureReason?.message}
-        </div>
-      )}
+      {failureReason && <div className="text-white">Erreur</div>}
     </section>
   );
 }

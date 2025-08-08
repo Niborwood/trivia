@@ -3,13 +3,30 @@ import { useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import { useTranscriber } from "@/hooks/useTranscriber";
-import type { GameQuestionResponse } from "@/models/schemas";
+import type {
+  GameAnswerResponse,
+  GameQuestionResponse,
+} from "@/models/schemas";
 
 interface TranscribeProps {
+  isAnswerMode: boolean;
   askQuestion: (question: string) => Promise<GameQuestionResponse>;
+  askAnswer: (answer: string) => Promise<GameAnswerResponse>;
 }
 
-export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
+export const TranscribeMode = ({
+  isAnswerMode,
+  askQuestion,
+  askAnswer,
+}: TranscribeProps) => {
+  const handleCallback = (transcript: string) => {
+    if (isAnswerMode) {
+      askAnswer(transcript);
+    } else {
+      askQuestion(transcript);
+    }
+  };
+
   const {
     transcript,
     startTranscribing,
@@ -18,7 +35,7 @@ export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
     isProcessing,
     duration,
     isStopping,
-  } = useTranscriber({ callback: askQuestion });
+  } = useTranscriber({ callback: handleCallback });
 
   const toggleTranscribing = () => {
     if (isTranscribing) {

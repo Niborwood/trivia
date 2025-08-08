@@ -1,12 +1,15 @@
 import { MessageCircleQuestionMark, Send, Terminal } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
-import type { GameQuestionResponse } from "@/models/schemas";
+import type {
+  GameAnswerResponse,
+  GameQuestionResponse,
+} from "@/models/schemas";
 
 interface TextQuestionProps {
   isAnswerMode: boolean;
   askQuestion: (question: string) => Promise<GameQuestionResponse>;
-  askAnswer: (answer: string) => Promise<any>;
+  askAnswer: (answer: string) => Promise<GameAnswerResponse>;
 }
 
 export const TextMode = ({

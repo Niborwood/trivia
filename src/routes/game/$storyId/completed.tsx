@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
+import { useState } from "react";
+import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
 import type { GameCompleted } from "@/models/schemas";
 
 export const Route = createFileRoute("/game/$storyId/completed")({
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/game/$storyId/completed")({
 function RouteComponent() {
   const { storyId } = Route.useParams();
   const navigate = useNavigate();
+  const [isShowingSolution, setIsShowingSolution] = useState(false);
 
   const completedQuery = useQuery({
     queryKey: ["game", storyId, "completed"],
@@ -61,23 +63,33 @@ function RouteComponent() {
         <h1 className="text-2xl font-bold">
           {completedQuery.data?.status === "won" ? "Gagné" : "Perdu"} !
         </h1>
-        <p>
-          Vous avez trouvé la bonne réponse en{" "}
-          <strong>{completedQuery.data?.answersAttempted}&nbsp;essais</strong>{" "}
-          et{" "}
-          <strong>
-            {completedQuery.data?.questionsAttempted}&nbsp;questions
-          </strong>
-          .
-        </p>
-        <div>
-          <p>L'histoire complète :</p>
-          <ScrollArea className="h-[350px] mt-2">
-            <p className="text-sm text-muted-foreground whitespace-break-spaces">
-              {completedQuery.data?.story.fullStory}
-            </p>
-          </ScrollArea>
-        </div>
+        {completedQuery.data?.status === "won" ? (
+          <p>
+            Vous avez trouvé la bonne réponse en{" "}
+            <strong>{completedQuery.data?.answersAttempted}&nbsp;essais</strong>{" "}
+            et{" "}
+            <strong>
+              {completedQuery.data?.questionsAttempted}&nbsp;questions
+            </strong>
+            .
+          </p>
+        ) : !isShowingSolution ? (
+          <Button onClick={() => setIsShowingSolution(true)} variant="dark">
+            Afficher la solution
+          </Button>
+        ) : null}
+        <ScrollArea
+          className={twMerge(
+            "h-[350px] mt-2",
+            !isShowingSolution &&
+              completedQuery.data?.status !== "won" &&
+              "blur-xs",
+          )}
+        >
+          <p className="text-sm text-muted-foreground whitespace-break-spaces">
+            {completedQuery.data?.story.fullStory}
+          </p>
+        </ScrollArea>
       </Card>
     </div>
   );
