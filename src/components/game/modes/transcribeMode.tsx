@@ -40,7 +40,7 @@ export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
   }, [duration, isStopping, isProcessing]);
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 h-full">
+    <div className="flex flex-col items-center justify-center gap-4 h-full animate-in fade-in-0 duration-1000">
       <p>{transcript}</p>
       <Button
         rounded

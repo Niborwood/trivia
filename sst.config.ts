@@ -223,6 +223,7 @@ export default $config({
         VITE_AWS_REGION: aws.Region.EUWest3,
         VITE_USER_POOL_CLIENT_ID: userPoolClient.id,
         VITE_API_URL: api.url,
+        VITE_STAGE: $app.stage,
       },
     });
   },

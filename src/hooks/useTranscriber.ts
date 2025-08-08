@@ -9,6 +9,8 @@ import { wait } from "@/utils";
 
 const SAMPLE_RATE = 44100;
 const AUDIO_MAX_DURATION = 5000;
+const INTERVAL_DURATION =
+  import.meta.env.VITE_STAGE === "production" ? 100 : 1_000;
 
 const encodePCMChunk = (chunk: Buffer) => {
   const input = MicrophoneStream.toRaw(chunk);
@@ -30,14 +32,14 @@ export const useTranscriber = ({
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [duration, setDuration] = useState(AUDIO_MAX_DURATION);
-  const [transcript, setTranscript] = useState("");
+  const transcriptRef = useRef("");
   const [isStopping, setIsStopping] = useState(false);
   const [microphoneStream, setMicrophoneStream] =
     useState<MicrophoneStream | null>(null);
   const autoStopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  console.log("--- RS TRANSCRIPT MAIN", transcript);
+  console.log("--- RS TRANSCRIPT MAIN", transcriptRef.current);
 
   const getAudioStream = async function* (stream: MicrophoneStream) {
     for await (const chunk of stream as any) {
@@ -86,8 +88,8 @@ export const useTranscriber = ({
         return;
       }
 
-      setDuration((prev) => prev - 1000);
-    }, 1000);
+      setDuration((prev) => prev - INTERVAL_DURATION);
+    }, INTERVAL_DURATION);
 
     // Set up auto-stop timeout
     autoStopTimeoutRef.current = setTimeout(async () => {
@@ -96,7 +98,7 @@ export const useTranscriber = ({
         abortControllerRef.current.abort();
       }
       // Stop the microphone stream immediately
-      console.log("--- RS STOPPING TRANSCRIBING", transcript);
+      console.log("--- RS STOPPING TRANSCRIBING", transcriptRef.current);
       await stopTranscribing(micStream);
     }, AUDIO_MAX_DURATION);
 
@@ -126,10 +128,8 @@ export const useTranscriber = ({
             event.TranscriptEvent?.Transcript?.Results?.[0]?.Alternatives?.[0]
               ?.Transcript
           ) {
-            setTranscript(
-              event.TranscriptEvent.Transcript.Results[0].Alternatives[0]
-                .Transcript,
-            );
+            transcriptRef.current =
+              event.TranscriptEvent.Transcript.Results[0].Alternatives[0].Transcript;
           }
         }
       }
@@ -168,11 +168,11 @@ export const useTranscriber = ({
       abortControllerRef.current = null;
     }
 
-    console.log("--- RS TRANSCRIPT", transcript);
+    console.log("--- RS TRANSCRIPT", transcriptRef.current);
 
     // Callback with the transcript to process final sentence
-    if (transcript) {
-      await callback(transcript);
+    if (transcriptRef.current) {
+      await callback(transcriptRef.current);
     }
 
     // micStream?.stop();
@@ -180,7 +180,7 @@ export const useTranscriber = ({
 
     setMicrophoneStream(null);
     setDuration(AUDIO_MAX_DURATION);
-    setTranscript("");
+    transcriptRef.current = "";
 
     setIsProcessing(false);
   };
@@ -197,7 +197,7 @@ export const useTranscriber = ({
   return {
     isTranscribing,
     isProcessing,
-    transcript,
+    transcript: transcriptRef.current,
     startTranscribing,
     stopTranscribing,
     duration,
