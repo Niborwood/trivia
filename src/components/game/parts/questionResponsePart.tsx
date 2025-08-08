@@ -26,7 +26,7 @@ export const QuestionResponsePart = ({ answer }: { answer: string | null }) => {
   return (
     <div
       className={twMerge(
-        "grid place-items-center h-full text-6xl font-extrabold rounded-md p-4 uppercase animate-in fade-in-0 duration-1000",
+        "grid place-items-center h-full text-3xl lg:text-5xl font-extrabold rounded-md p-4 uppercase animate-in fade-in-0 duration-1000",
         getStyle(),
       )}
     >
