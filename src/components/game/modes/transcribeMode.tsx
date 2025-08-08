@@ -53,6 +53,10 @@ export const TranscribeMode = ({
       return "100%";
     }
 
+    if (duration < 0) {
+      return "0%";
+    }
+
     return `${(duration / 5000) * 100}%`;
   }, [duration, isStopping, isProcessing]);
 
@@ -71,18 +75,16 @@ export const TranscribeMode = ({
       </Button>
 
       {/* Duration progress line */}
-      {duration > 0 && (
-        <div className="w-32 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-black transition-all duration-300 ease-linear"
-            style={{
-              width: progressWidth,
-              margin: "0 auto",
-              borderRadius: "0.75rem",
-            }}
-          />
-        </div>
-      )}
+      <div className="w-32 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-black transition-all duration-300 ease-linear"
+          style={{
+            width: progressWidth,
+            margin: "0 auto",
+            borderRadius: "0.75rem",
+          }}
+        />
+      </div>
 
       <div className="flex flex-col items-center justify-center gap-2" />
     </div>
