@@ -17,6 +17,7 @@ export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
     isTranscribing,
     isProcessing,
     duration,
+    isStopping,
   } = useTranscriber({ callback: askQuestion });
 
   const toggleTranscribing = () => {
@@ -30,10 +31,13 @@ export const TranscribeMode = ({ askQuestion }: TranscribeProps) => {
   };
 
   // Calculate progress percentage (0 to 1)
-  const progressWidth = useMemo(
-    () => `${(duration / 5000) * 100}%`,
-    [duration],
-  );
+  const progressWidth = useMemo(() => {
+    if (isStopping || !isProcessing) {
+      return "100%";
+    }
+
+    return `${(duration / 5000) * 100}%`;
+  }, [duration, isStopping, isProcessing]);
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 h-full">

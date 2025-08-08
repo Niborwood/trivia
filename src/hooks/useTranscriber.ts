@@ -31,21 +31,13 @@ export const useTranscriber = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [duration, setDuration] = useState(AUDIO_MAX_DURATION);
   const [transcript, setTranscript] = useState("");
+  const [isStopping, setIsStopping] = useState(false);
   const [microphoneStream, setMicrophoneStream] =
     useState<MicrophoneStream | null>(null);
   const autoStopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   console.log("--- RS TRANSCRIPT MAIN", transcript);
-
-  useEffect(() => {
-    const runEffect = async () => {
-      const idToken = localStorage.getItem("idToken");
-      if (!idToken) return;
-    };
-
-    runEffect();
-  }, []);
 
   const getAudioStream = async function* (stream: MicrophoneStream) {
     for await (const chunk of stream as any) {
@@ -61,6 +53,7 @@ export const useTranscriber = ({
 
   const startTranscribing = async () => {
     setIsProcessing(true);
+    setDuration(AUDIO_MAX_DURATION);
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
     });
@@ -89,18 +82,22 @@ export const useTranscriber = ({
     });
 
     const intervalId = setInterval(() => {
-      setDuration((prev) => prev - 100);
-    }, 100);
+      if (isStopping) {
+        return;
+      }
+
+      setDuration((prev) => prev - 1000);
+    }, 1000);
 
     // Set up auto-stop timeout
-    autoStopTimeoutRef.current = setTimeout(() => {
+    autoStopTimeoutRef.current = setTimeout(async () => {
       console.log("--- RS AUTO-STOPPING TRANSCRIBING after 5 seconds");
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
       // Stop the microphone stream immediately
-      micStream.stop();
-      stopTranscribing();
+      console.log("--- RS STOPPING TRANSCRIBING", transcript);
+      await stopTranscribing(micStream);
     }, AUDIO_MAX_DURATION);
 
     setIsTranscribing(true);
@@ -149,10 +146,15 @@ export const useTranscriber = ({
     }
   };
 
-  const stopTranscribing = async () => {
+  const stopTranscribing = async (micStream?: MicrophoneStream) => {
     console.log("--- RS STOPPING TRANSCRIBING");
+    setIsStopping(true);
+    setIsTranscribing(false);
+
     // Artificially wait 2 seconds to let the transcription finish
     await wait(2000);
+
+    setIsStopping(false);
 
     // Clear the auto-stop timeout if it exists
     if (autoStopTimeoutRef.current) {
@@ -166,9 +168,6 @@ export const useTranscriber = ({
       abortControllerRef.current = null;
     }
 
-    setDuration(AUDIO_MAX_DURATION);
-    setIsTranscribing(false);
-
     console.log("--- RS TRANSCRIPT", transcript);
 
     // Callback with the transcript to process final sentence
@@ -176,8 +175,11 @@ export const useTranscriber = ({
       await callback(transcript);
     }
 
+    // micStream?.stop();
     microphoneStream?.stop();
+
     setMicrophoneStream(null);
+    setDuration(AUDIO_MAX_DURATION);
     setTranscript("");
 
     setIsProcessing(false);
@@ -199,5 +201,6 @@ export const useTranscriber = ({
     startTranscribing,
     stopTranscribing,
     duration,
+    isStopping,
   };
 };

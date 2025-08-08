@@ -7,7 +7,8 @@
     "dev": "vite --port 1809",
     "serve": "vite preview",
     "start": "vite --port 1809",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy": "sst deploy --stage production"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.848.0",
