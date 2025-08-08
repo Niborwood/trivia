@@ -19,7 +19,7 @@ const RootComponent = () => {
         <span className="text-white">Triv</span>
         <span className="text-red-500">IA</span>
       </Link>
-      <div className="bg-black grid place-items-center text-white pt-0">
+      <div className="bg-black grid place-items-center text-white pt-0 flex-1">
         <Outlet />
       </div>
 

@@ -14,7 +14,7 @@ import { getQuestionPrompt } from "../utils/prompt";
 const eventBodySchema = z.object({
   question: z
     .string()
-    .min(3, "La question doit contenir au moins 3 caractères")
+    .min(7, "La question doit contenir au moins 7 caractères")
     .max(1000, "La question ne doit pas dépasser 1000 caractères"),
 });
 

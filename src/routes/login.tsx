@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,13 +42,16 @@ function RouteComponent() {
   const handleConfirmOTP = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const confirmed = await confirmOTP({ username, otp });
-    if (confirmed) navigate({ to: redirect || "/" });
+    if (confirmed) navigate({ to: "/" });
   };
 
   return (
-    <div>
+    <>
       {isWaitingForOTP ? (
         <form onSubmit={handleConfirmOTP} className="flex flex-col gap-2">
+          <p className="text-center text-balance mb-4">
+            Entrez le code de vérification reçu par email.
+          </p>
           <InputOTP
             maxLength={8}
             onChange={(value) => setOtp(value)}
@@ -72,13 +75,21 @@ function RouteComponent() {
           </Button>
         </form>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-          <Input type="text" name="username" placeholder="Email" />
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? "Création..." : "Valider"}
-          </Button>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-8 lg:max-w-md"
+        >
+          <p className="text-center text-balance">
+            Un code de vérification sera envoyé à cette adresse email.
+          </p>
+          <div className="space-y-2">
+            <Input type="text" name="username" placeholder="Email" />
+            <Button type="submit" disabled={isLoading} className="w-full">
+              {isLoading ? "Vérification..." : "Valider"}
+            </Button>
+          </div>
         </form>
       )}
-    </div>
+    </>
   );
 }

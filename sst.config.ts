@@ -90,7 +90,10 @@ export default $config({
     // ---- API Gateway + Lambda
     const api = new sst.aws.ApiGatewayV2("Api", {
       cors: {
-        allowOrigins: ["http://localhost:1809"],
+        allowOrigins: [
+          "http://localhost:1809",
+          "https://d2m04nog45qaci.cloudfront.net",
+        ],
       },
     });
     const authorizer = api.addAuthorizer({
