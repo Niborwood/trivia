@@ -36,7 +36,6 @@ function RouteComponent() {
     const formUsername = formData.get("username") as string;
     setUsername(formUsername);
     await signUp({ username: formUsername });
-    navigate({ to: "/" });
   };
 
   const handleConfirmOTP = async (e: React.FormEvent<HTMLFormElement>) => {

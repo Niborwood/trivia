@@ -118,6 +118,7 @@ export const useCognito = () => {
           : null,
       );
       setSession(null);
+      return true;
     } catch (error) {
       console.error("ERROR CONFIRM OTP", error);
       return false;
