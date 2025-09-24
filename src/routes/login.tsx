@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,6 @@ export const Route = createFileRoute("/login")({
 
 function RouteComponent() {
   const { signUp, confirmOTP, isWaitingForOTP, isLoading } = useCognito();
-  const { redirect } = Route.useSearch();
   const [username, setUsername] = useState<string>("");
   const [otp, setOtp] = useState<string>("");
   const navigate = useNavigate();
@@ -37,6 +36,7 @@ function RouteComponent() {
     const formUsername = formData.get("username") as string;
     setUsername(formUsername);
     await signUp({ username: formUsername });
+    navigate({ to: "/" });
   };
 
   const handleConfirmOTP = async (e: React.FormEvent<HTMLFormElement>) => {

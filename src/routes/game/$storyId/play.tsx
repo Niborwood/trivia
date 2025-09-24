@@ -27,9 +27,7 @@ export const Route = createFileRoute("/game/$storyId/play")({
 function RouteComponent() {
   const { storyId } = Route.useParams();
   const navigate = useNavigate();
-  const [inputMode, setInputMode] = useState<"transcribe" | "text">(
-    "transcribe",
-  );
+  const [inputMode, setInputMode] = useState<"transcribe" | "text">("text");
   const [questionResponse, setQuestionResponse] = useState<string | null>(null);
   const [isDisplayingAnswer, setIsDisplayingAnswer] = useState(false);
   const [isAnswerMode, setIsAnswerMode] = useState(false);

@@ -93,6 +93,7 @@ export default $config({
         allowOrigins: [
           "http://localhost:1809",
           "https://d2m04nog45qaci.cloudfront.net",
+          "https://trivia.flare-asso.com",
         ],
       },
     });
@@ -216,6 +217,7 @@ export default $config({
 
     // ---- Static Site (S3 + CloudFront)
     new sst.aws.StaticSite("WebSite", {
+      domain: $app.stage === "production" ? "trivia.flare-asso.com" : undefined,
       build: {
         command: "npm run build",
         output: "dist",
