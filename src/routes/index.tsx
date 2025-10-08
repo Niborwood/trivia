@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MAX_QUESTIONS } from "@/utils";
+import { MAX_QUESTIONS } from "@/lib/constants";
 
 export const Route = createFileRoute("/")({
   component: Index,
